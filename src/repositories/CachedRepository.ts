@@ -1,5 +1,4 @@
-import { BetterNodeCache } from "../../../lib/helper";
-import { NotionClient } from "../../Notion/types";
+import { NotionClient } from "@oliverlorenz/lib-notion";
 import {
   NotionCreateResponse,
   NotionRepositoryCreateProperties,

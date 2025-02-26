@@ -1,5 +1,5 @@
 import { NotionRepositoryMapperInterface } from "..";
-import { NotionRawEntity, NotionRawEntityOrNull } from "../../Notion/types";
+import { NotionRawEntity, NotionRawEntityOrNull } from "@oliverlorenz/lib-notion";
 
 export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
   implements NotionRepositoryMapperInterface<WorkingEntity>

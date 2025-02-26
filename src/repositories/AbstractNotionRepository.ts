@@ -1,4 +1,4 @@
-import { NotionClient } from "../../Notion/types";
+import { NotionClient } from "@oliverlorenz/lib-notion";
 import {
   NotionRepositoryCreateProperties,
   NotionRepositoryFilter,
@@ -7,7 +7,9 @@ import {
   NotionRepositorySelectStrategyEnum,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
+  NotionRepositoryResponseOrNull
 } from "../types";
+import { CreatePageResponse, GetPageResponse, UpdatePageResponse } from "@notionhq/client/build/src/api-endpoints";
 
 export abstract class AbstractNotionRepository
   implements NotionRepositoryInterface
@@ -17,7 +19,7 @@ export abstract class AbstractNotionRepository
     protected databaseId: string,
   ) {}
 
-  public async getById(id: string) {
+  public async getById(id: string): Promise<GetPageResponse> {
     return this.notionClient.pages.retrieve({
       page_id: id,
     });
@@ -31,15 +33,7 @@ export abstract class AbstractNotionRepository
     return result;
   }
 
-  public async getByNameOrFail(name: string) {
-    const queryResponse = await this.getByName(name);
-    if (!queryResponse) {
-      throw new Error(`nothing found with name "${name}"`);
-    }
-    return queryResponse;
-  }
-
-  public async getByName(searchName: string) {
+  public async getByName(searchName: string): Promise<NotionRepositoryResponseOrNull> {
     const queryResponse = await this.notionClient.databases.query({
       database_id: this.databaseId,
       filter: {
@@ -59,12 +53,21 @@ export abstract class AbstractNotionRepository
     return queryResponse.results[0];
   }
 
-  public async create(properties: NotionRepositoryCreateProperties = {}) {
+  public async getByNameOrFail(name: string) {
+    const queryResponse = await this.getByName(name);
+    if (!queryResponse) {
+      throw new Error(`nothing found with name "${name}"`);
+    }
+    return queryResponse;
+  }
+
+  public async create(properties: NotionRepositoryCreateProperties = {}): Promise<CreatePageResponse> {
     return this.notionClient.pages.create({
       parent: {
         type: "database_id",
         database_id: this.databaseId,
       },
+      // @ts-ignore
       properties,
     });
   }
@@ -103,7 +106,8 @@ export abstract class AbstractNotionRepository
   public async update(
     pageId: string,
     properties: NotionRepositoryUpdateProperties,
-  ) {
+  ) : Promise<UpdatePageResponse> {
+    // @ts-ignore
     return this.notionClient.pages.update({ page_id: pageId, properties });
   }
 
