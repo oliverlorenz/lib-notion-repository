@@ -1,0 +1,57 @@
+{
+  "name": "@oliverlorenz/lib-notion-repository",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "npm run clean && tsc",
+    "clean": "del-cli ./dist",
+    "lint:eslint": "eslint ./src --ext .ts",
+    "lint:prettier": "prettier \"src/**/*.ts\" --cache --check",
+    "lint:types": "tsc --noEmit --skipLibCheck && tsc-strict",
+    "test": "npm run build && jest --coverage",
+    "test:watch": "jest --coverage --coverage-reporters html --watch-all",
+    "postinstall": "npx husky init",
+    "prepare": "husky"
+  },
+  "engineStrict": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oliverlorenz/lib-notion-repository.git"
+  },
+  "keywords": [],
+  "author": "Oliver Lorenz",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/oliverlorenz/lib-notion-repository/issues"
+  },
+  "homepage": "https://github.com/oliverlorenz/lib-notion-repository#readme",
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.0",
+    "@eslint/js": "^9.21.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.13.5",
+    "@typescript-eslint/eslint-plugin": "^8.24.1",
+    "del-cli": "^6.0.0",
+    "eslint": "^9.21.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-import": "^2.31.0",
+    "globals": "^16.0.0",
+    "husky": "^9.1.7",
+    "jest": "^29.7.0",
+    "prettier": "^3.5.1",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.3",
+    "typescript-strict-plugin": "^2.4.4"
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.16",
+    "@oliverlorenz/lib-notion": "^0.0.12"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

@@ -1,0 +1,186 @@
+import { NotionClient } from "../../Notion/types";
+import {
+  NotionRepositoryCreateProperties,
+  NotionRepositoryFilter,
+  NotionRepositoryInterface,
+  NotionRepositoryResponse,
+  NotionRepositorySelectStrategyEnum,
+  NotionRepositoryUpdateProperties,
+  NotionRepositoryUpdateResponse,
+} from "../types";
+
+export abstract class AbstractNotionRepository
+  implements NotionRepositoryInterface
+{
+  constructor(
+    protected notionClient: NotionClient,
+    protected databaseId: string,
+  ) {}
+
+  public async getById(id: string) {
+    return this.notionClient.pages.retrieve({
+      page_id: id,
+    });
+  }
+
+  public async getByIdOrFail(id: string) {
+    const result = await this.getById(id);
+    if (!result) {
+      throw new Error("could not be found");
+    }
+    return result;
+  }
+
+  public async getByNameOrFail(name: string) {
+    const queryResponse = await this.getByName(name);
+    if (!queryResponse) {
+      throw new Error(`nothing found with name "${name}"`);
+    }
+    return queryResponse;
+  }
+
+  public async getByName(searchName: string) {
+    const queryResponse = await this.notionClient.databases.query({
+      database_id: this.databaseId,
+      filter: {
+        and: [
+          {
+            property: "Name",
+            title: {
+              equals: searchName,
+            },
+          },
+        ],
+      },
+    });
+    if (queryResponse.results.length == 0) {
+      return null;
+    }
+    return queryResponse.results[0];
+  }
+
+  public async create(properties: NotionRepositoryCreateProperties = {}) {
+    return this.notionClient.pages.create({
+      parent: {
+        type: "database_id",
+        database_id: this.databaseId,
+      },
+      properties,
+    });
+  }
+
+  public async createByName(
+    name: string,
+    properties: NotionRepositoryCreateProperties = {},
+  ) {
+    return this.create({
+      ...properties,
+      Name: {
+        type: "title",
+        title: [
+          {
+            text: {
+              content: name,
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  public async getByNameOrCreate(
+    searchName: string,
+    properties: NotionRepositoryCreateProperties = {},
+  ) {
+    let potentialExisting = await this.getByName(searchName);
+    if (potentialExisting !== null) {
+      return this.update(potentialExisting.id, properties);
+    }
+
+    return this.createByName(searchName, properties);
+  }
+
+  public async update(
+    pageId: string,
+    properties: NotionRepositoryUpdateProperties,
+  ) {
+    return this.notionClient.pages.update({ page_id: pageId, properties });
+  }
+
+  public async count(filter?: NotionRepositoryFilter): Promise<number> {
+    const list = await this.list(filter);
+    return list.length;
+  }
+
+  public async list(
+    filter?: NotionRepositoryFilter,
+    start_cursor?: string,
+  ): Promise<NotionRepositoryResponse[]> {
+    let data: NotionRepositoryResponse[] = [];
+    const query = {
+      database_id: this.databaseId,
+      start_cursor,
+      filter,
+    };
+    // console.log("NotionNode.list query", JSON.stringify(query, null, 2));
+    const { results, has_more, next_cursor } =
+      await this.notionClient.databases.query(query);
+    data = data.concat(results);
+
+    if (has_more) {
+      data = data.concat(await this.list(filter, next_cursor || undefined));
+    }
+    return data;
+  }
+
+  async first(
+    filter?: NotionRepositoryFilter,
+  ): Promise<NotionRepositoryResponse> {
+    const list = await this.list(filter);
+    let result = list[0];
+    if (!result) {
+      throw new Error(
+        "could not select first element becaruse result was empty",
+      );
+    }
+    return result;
+  }
+
+  async getOne(
+    filter?: NotionRepositoryFilter,
+    strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
+  ): Promise<NotionRepositoryResponse> {
+    switch (strategy) {
+      case NotionRepositorySelectStrategyEnum.FIRST:
+        return this.first(filter);
+      case NotionRepositorySelectStrategyEnum.RANDOM:
+        return this.random(filter);
+      default:
+        throw new Error(`unknown select strategy "${strategy}"`);
+    }
+  }
+
+  async random(
+    filter?: NotionRepositoryFilter,
+  ): Promise<NotionRepositoryResponse> {
+    const list = await this.list(filter);
+    console.log(list.length);
+    let result = list[this.randomBetween(0, list.length)];
+    if (!result) {
+      result = await this.random();
+    }
+    return result;
+  }
+
+  private randomBetween(min: number, max: number) {
+    // min and max included
+    return Math.floor(Math.random() * (max - min + 1) + min);
+  }
+
+  public async deleteById(id: string): Promise<NotionRepositoryUpdateResponse> {
+    return this.notionClient.pages.update({
+      page_id: id,
+      archived: true,
+    });
+  }
+}

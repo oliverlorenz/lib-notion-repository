@@ -1,0 +1,47 @@
+import {
+  NotionCreateResponse,
+  NotionRepositoryCreateProperties,
+  NotionRepositoryFilter,
+  NotionRepositoryResponse,
+  NotionRepositoryResponseOrNull,
+  NotionRepositoryUpdateProperties,
+  NotionRepositoryUpdateResponse,
+} from "./NotionRepositoryNotionTypes";
+
+export interface NotionRepositoryInterface {
+  getById(id: string): Promise<NotionRepositoryResponseOrNull>;
+
+  getByIdOrFail(id: string): Promise<NotionRepositoryResponse>;
+
+  getByName(searchName: string): Promise<NotionRepositoryResponseOrNull>;
+
+  getByNameOrFail(name: string): Promise<NotionRepositoryResponse>;
+
+  create(
+    properties: NotionRepositoryCreateProperties,
+  ): Promise<NotionRepositoryResponse>;
+
+  createByName(
+    name: string,
+    properties: NotionRepositoryCreateProperties,
+  ): Promise<NotionRepositoryResponse>;
+
+  getByNameOrCreate(
+    searchName: string,
+    properties: NotionRepositoryCreateProperties,
+  ): Promise<NotionCreateResponse>;
+
+  update(
+    pageId: string,
+    properties: NotionRepositoryUpdateProperties,
+  ): Promise<NotionRepositoryUpdateResponse>;
+
+  list(
+    filter?: NotionRepositoryFilter,
+    start_cursor?: string,
+  ): Promise<NotionRepositoryResponse[]>;
+
+  deleteById(id: string): Promise<NotionRepositoryUpdateResponse>;
+
+  random(): Promise<NotionRepositoryResponse>;
+}
