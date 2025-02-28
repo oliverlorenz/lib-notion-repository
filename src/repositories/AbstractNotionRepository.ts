@@ -126,7 +126,6 @@ export abstract class AbstractNotionRepository
       start_cursor,
       filter,
     };
-    // console.log("NotionNode.list query", JSON.stringify(query, null, 2));
     const { results, has_more, next_cursor } =
       await this.notionClient.databases.query(query);
     data = data.concat(results);
