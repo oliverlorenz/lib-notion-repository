@@ -1,4 +1,4 @@
-import { NotionClient } from "@oliverlorenz/lib-notion";
+import { NotionClient } from '@oliverlorenz/lib-notion';
 import {
   NotionRepositoryCreateProperties,
   NotionRepositoryFilter,
@@ -7,13 +7,15 @@ import {
   NotionRepositorySelectStrategyEnum,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
-  NotionRepositoryResponseOrNull
-} from "../types";
-import { CreatePageResponse, GetPageResponse, UpdatePageResponse } from "@notionhq/client/build/src/api-endpoints";
+  NotionRepositoryResponseOrNull,
+} from '../types';
+import {
+  CreatePageResponse,
+  GetPageResponse,
+  UpdatePageResponse,
+} from '@notionhq/client/build/src/api-endpoints';
 
-export abstract class AbstractNotionRepository
-  implements NotionRepositoryInterface
-{
+export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(
     protected notionClient: NotionClient,
     protected databaseId: string,
@@ -25,10 +27,10 @@ export abstract class AbstractNotionRepository
     });
   }
 
-  public async getByIdOrFail(id: string) {
+  public async getByIdOrFail(id: string): Promise<GetPageResponse> {
     const result = await this.getById(id);
     if (!result) {
-      throw new Error("could not be found");
+      throw new Error('could not be found');
     }
     return result;
   }
@@ -39,7 +41,7 @@ export abstract class AbstractNotionRepository
       filter: {
         and: [
           {
-            property: "Name",
+            property: 'Name',
             title: {
               equals: searchName,
             },
@@ -47,13 +49,13 @@ export abstract class AbstractNotionRepository
         ],
       },
     });
-    if (queryResponse.results.length == 0) {
+    if (queryResponse.results.length === 0) {
       return null;
     }
     return queryResponse.results[0];
   }
 
-  public async getByNameOrFail(name: string) {
+  public async getByNameOrFail(name: string): Promise<NotionRepositoryResponse> {
     const queryResponse = await this.getByName(name);
     if (!queryResponse) {
       throw new Error(`nothing found with name "${name}"`);
@@ -61,10 +63,12 @@ export abstract class AbstractNotionRepository
     return queryResponse;
   }
 
-  public async create(properties: NotionRepositoryCreateProperties = {}): Promise<CreatePageResponse> {
+  public async create(
+    properties: NotionRepositoryCreateProperties = {},
+  ): Promise<CreatePageResponse> {
     return this.notionClient.pages.create({
       parent: {
-        type: "database_id",
+        type: 'database_id',
         database_id: this.databaseId,
       },
       // @ts-ignore
@@ -75,11 +79,11 @@ export abstract class AbstractNotionRepository
   public async createByName(
     name: string,
     properties: NotionRepositoryCreateProperties = {},
-  ) {
+  ): Promise<CreatePageResponse> {
     return this.create({
       ...properties,
       Name: {
-        type: "title",
+        type: 'title',
         title: [
           {
             text: {
@@ -94,8 +98,8 @@ export abstract class AbstractNotionRepository
   public async getByNameOrCreate(
     searchName: string,
     properties: NotionRepositoryCreateProperties = {},
-  ) {
-    let potentialExisting = await this.getByName(searchName);
+  ): Promise<CreatePageResponse | UpdatePageResponse> {
+    const potentialExisting = await this.getByName(searchName);
     if (potentialExisting !== null) {
       return this.update(potentialExisting.id, properties);
     }
@@ -106,7 +110,7 @@ export abstract class AbstractNotionRepository
   public async update(
     pageId: string,
     properties: NotionRepositoryUpdateProperties,
-  ) : Promise<UpdatePageResponse> {
+  ): Promise<UpdatePageResponse> {
     // @ts-ignore
     return this.notionClient.pages.update({ page_id: pageId, properties });
   }
@@ -126,8 +130,7 @@ export abstract class AbstractNotionRepository
       start_cursor,
       filter,
     };
-    const { results, has_more, next_cursor } =
-      await this.notionClient.databases.query(query);
+    const { results, has_more, next_cursor } = await this.notionClient.databases.query(query);
     data = data.concat(results);
 
     if (has_more) {
@@ -136,20 +139,16 @@ export abstract class AbstractNotionRepository
     return data;
   }
 
-  async first(
-    filter?: NotionRepositoryFilter,
-  ): Promise<NotionRepositoryResponse> {
+  public async first(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
     const list = await this.list(filter);
     let result = list[0];
     if (!result) {
-      throw new Error(
-        "could not select first element becaruse result was empty",
-      );
+      throw new Error('could not select first element becaruse result was empty');
     }
     return result;
   }
 
-  async getOne(
+  public async getOne(
     filter?: NotionRepositoryFilter,
     strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
   ): Promise<NotionRepositoryResponse> {
@@ -163,9 +162,7 @@ export abstract class AbstractNotionRepository
     }
   }
 
-  async random(
-    filter?: NotionRepositoryFilter,
-  ): Promise<NotionRepositoryResponse> {
+  public async random(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
     const list = await this.list(filter);
     console.log(list.length);
     let result = list[this.randomBetween(0, list.length)];
@@ -175,7 +172,7 @@ export abstract class AbstractNotionRepository
     return result;
   }
 
-  private randomBetween(min: number, max: number) {
+  private randomBetween(min: number, max: number): number {
     // min and max included
     return Math.floor(Math.random() * (max - min + 1) + min);
   }

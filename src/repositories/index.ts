@@ -1,2 +1,2 @@
-export * from "./AbstractNotionRepository";
-export * from "./CachedRepository";
+export * from './AbstractNotionRepository';
+export * from './CachedRepository';

@@ -1,4 +1,4 @@
 export enum NotionRepositorySelectStrategyEnum {
-  RANDOM = "random",
-  FIRST = "first",
+  RANDOM = 'random',
+  FIRST = 'first',
 }

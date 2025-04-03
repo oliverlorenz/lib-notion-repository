@@ -6,7 +6,7 @@ import {
   NotionRepositoryResponseOrNull,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
-} from "./NotionRepositoryNotionTypes";
+} from './NotionRepositoryNotionTypes';
 
 export interface NotionRepositoryInterface {
   getById(id: string): Promise<NotionRepositoryResponseOrNull>;
@@ -17,9 +17,7 @@ export interface NotionRepositoryInterface {
 
   getByNameOrFail(name: string): Promise<NotionRepositoryResponse>;
 
-  create(
-    properties: NotionRepositoryCreateProperties,
-  ): Promise<NotionRepositoryResponse>;
+  create(properties: NotionRepositoryCreateProperties): Promise<NotionRepositoryResponse>;
 
   createByName(
     name: string,
@@ -36,10 +34,7 @@ export interface NotionRepositoryInterface {
     properties: NotionRepositoryUpdateProperties,
   ): Promise<NotionRepositoryUpdateResponse>;
 
-  list(
-    filter?: NotionRepositoryFilter,
-    start_cursor?: string,
-  ): Promise<NotionRepositoryResponse[]>;
+  list(filter?: NotionRepositoryFilter, start_cursor?: string): Promise<NotionRepositoryResponse[]>;
 
   deleteById(id: string): Promise<NotionRepositoryUpdateResponse>;
 

@@ -8,15 +8,13 @@ import {
   QueryDatabaseParameters,
   UpdatePageParameters,
   UpdatePageResponse,
-} from "@notionhq/client/build/src/api-endpoints";
+} from '@notionhq/client/build/src/api-endpoints';
 
-export type NotionRepositoryCreateProperties =
-  CreatePageParameters["properties"];
+export type NotionRepositoryCreateProperties = CreatePageParameters['properties'];
 
-export type NotionRepositoryUpdateProperties =
-  UpdatePageParameters["properties"];
+export type NotionRepositoryUpdateProperties = UpdatePageParameters['properties'];
 
-export type NotionRepositoryFilter = QueryDatabaseParameters["filter"];
+export type NotionRepositoryFilter = QueryDatabaseParameters['filter'];
 
 export type NotionRepositoryResponse =
   | PageObjectResponse

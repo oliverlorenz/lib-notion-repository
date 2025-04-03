@@ -1,4 +1,4 @@
-import { NotionClient } from "@oliverlorenz/lib-notion";
+import { NotionClient } from '@oliverlorenz/lib-notion';
 import {
   NotionCreateResponse,
   NotionRepositoryCreateProperties,
@@ -6,9 +6,9 @@ import {
   NotionRepositoryResponse,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
-} from "../types";
-import { AbstractNotionRepository } from "./AbstractNotionRepository";
-import { BetterNodeCache } from "../helper";
+} from '../types';
+import { AbstractNotionRepository } from './AbstractNotionRepository';
+import { BetterNodeCache } from '../helper';
 
 export abstract class AbstractCachedRepository extends AbstractNotionRepository {
   private cache: BetterNodeCache;
@@ -33,9 +33,7 @@ export abstract class AbstractCachedRepository extends AbstractNotionRepository 
     return this.cache.getOrFail<NotionRepositoryResponse[]>(cacheKey);
   }
 
-  public create(
-    properties?: NotionRepositoryCreateProperties,
-  ): Promise<NotionCreateResponse> {
+  public create(properties?: NotionRepositoryCreateProperties): Promise<NotionCreateResponse> {
     this.cache.flushAll();
     return super.create(properties);
   }

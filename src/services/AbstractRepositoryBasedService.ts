@@ -1,7 +1,4 @@
-import {
-  NotionRepositoryInterface,
-  NotionRepositoryMapperInterface,
-} from "../types";
+import type { NotionRepositoryInterface, NotionRepositoryMapperInterface } from '../types';
 
 export abstract class AbstractRepositoryBasedService<
   WorkingEntity,
@@ -13,11 +10,11 @@ export abstract class AbstractRepositoryBasedService<
     protected mapper: Mapper,
   ) {}
 
-  async getById(id: string): Promise<WorkingEntity | null> {
+  public async getById(id: string): Promise<WorkingEntity | null> {
     return this.mapper.read(await this.repository.getById(id));
   }
 
-  async getByIdOrFail(id: string): Promise<WorkingEntity> {
+  public async getByIdOrFail(id: string): Promise<WorkingEntity> {
     return this.mapper.readOrFail(await this.repository.getByIdOrFail(id));
   }
 }
