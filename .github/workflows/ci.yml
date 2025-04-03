@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  packages: read # Limit the `GITHUB_TOKEN`'s permissions
+  packages: write # Limit the `GITHUB_TOKEN`'s permissions
 
 jobs:
   lint:
