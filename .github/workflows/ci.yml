@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  packages: read # Limit the `GITHUB_TOKEN`'s permissions
+
 jobs:
   lint:
     name: lint
