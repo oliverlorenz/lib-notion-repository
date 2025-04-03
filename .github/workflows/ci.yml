@@ -33,14 +33,11 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
-      - name: Authenticate with private NPM package
-        run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
-
       - name: Install dependencies
         run: npm install
 
       - name: Run ${{ matrix.linter }}
-        run: yarn lint:${{ matrix.linter }}
+        run: npm run lint:${{ matrix.linter }}
   test:
     name: Test
     needs: lint
@@ -55,9 +52,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
-
-      - name: Authenticate with private NPM package
-        run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
 
       - name: Install dependencies
         run: npm install
