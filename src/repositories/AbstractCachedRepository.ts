@@ -1,5 +1,5 @@
-import { NotionClient } from '@oliverlorenz/lib-notion';
-import {
+import type { NotionClient } from '@oliverlorenz/lib-notion';
+import type {
   NotionCreateResponse,
   NotionRepositoryCreateProperties,
   NotionRepositoryFilter,
@@ -24,7 +24,7 @@ export abstract class AbstractCachedRepository extends AbstractNotionRepository 
   public async list(
     filter?: NotionRepositoryFilter,
     start_cursor?: string,
-    forceFresh: boolean = false,
+    forceFresh = false,
   ): Promise<NotionRepositoryResponse[]> {
     const cacheKey = JSON.stringify({ filter, start_cursor });
     if (forceFresh || !this.cache.has(cacheKey)) {

@@ -1,15 +1,15 @@
-import { NotionClient } from '@oliverlorenz/lib-notion';
+import type { NotionClient } from '@oliverlorenz/lib-notion';
 import {
-  NotionRepositoryCreateProperties,
-  NotionRepositoryFilter,
-  NotionRepositoryInterface,
-  NotionRepositoryResponse,
+  type NotionRepositoryCreateProperties,
+  type NotionRepositoryFilter,
+  type NotionRepositoryInterface,
+  type NotionRepositoryResponse,
+  type NotionRepositoryUpdateProperties,
+  type NotionRepositoryUpdateResponse,
+  type NotionRepositoryResponseOrNull,
   NotionRepositorySelectStrategyEnum,
-  NotionRepositoryUpdateProperties,
-  NotionRepositoryUpdateResponse,
-  NotionRepositoryResponseOrNull,
 } from '../types';
-import {
+import type {
   CreatePageResponse,
   GetPageResponse,
   UpdatePageResponse,
@@ -141,7 +141,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
 
   public async first(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
     const list = await this.list(filter);
-    let result = list[0];
+    const result = list[0];
     if (!result) {
       throw new Error('could not select first element becaruse result was empty');
     }
