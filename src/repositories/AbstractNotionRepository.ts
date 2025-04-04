@@ -183,4 +183,9 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
       archived: true,
     });
   }
+
+  public async listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]> {
+    const list = await this.list();
+    return list.filter((item) => idList.includes(item.id));
+  }
 }
