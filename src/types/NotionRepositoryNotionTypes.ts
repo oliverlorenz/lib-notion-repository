@@ -1,4 +1,4 @@
-import {
+import type {
   CreatePageParameters,
   CreatePageResponse,
   DatabaseObjectResponse,
