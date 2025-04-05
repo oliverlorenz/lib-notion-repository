@@ -8,6 +8,7 @@ export abstract class AbstractRepositoryBasedService<
   constructor(
     protected repository: Repository,
     protected mapper: Mapper,
+    protected titleKey: keyof WorkingEntity,
   ) {}
 
   public async getById(id: string): Promise<WorkingEntity | null> {
@@ -16,5 +17,11 @@ export abstract class AbstractRepositoryBasedService<
 
   public async getByIdOrFail(id: string): Promise<WorkingEntity> {
     return this.mapper.readOrFail(await this.repository.getByIdOrFail(id));
+  }
+
+  public async getIdListToTitleList(idList: string[]): Promise<string[]> {
+    const fullList = await this.repository.listByIdList(idList);
+    const mappedList = await Promise.all(fullList.map((entry) => this.mapper.readOrFail(entry)));
+    return mappedList.map((entry) => entry[this.titleKey] as string);
   }
 }

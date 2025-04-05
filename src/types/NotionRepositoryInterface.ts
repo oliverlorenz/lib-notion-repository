@@ -39,4 +39,6 @@ export interface NotionRepositoryInterface {
   deleteById(id: string): Promise<NotionRepositoryUpdateResponse>;
 
   random(): Promise<NotionRepositoryResponse>;
+
+  listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]>;
 }
