@@ -14,5 +14,7 @@ export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
     throw new Error('could not be mapped');
   }
 
-  abstract write(properties: Partial<WorkingEntity>): Promise<NotionRepositoryUpdateProperties>;
+  public abstract write(
+    properties: Partial<WorkingEntity>,
+  ): Promise<NotionRepositoryUpdateProperties>;
 }

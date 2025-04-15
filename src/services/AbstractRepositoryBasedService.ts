@@ -1,7 +1,6 @@
 import type {
   NotionRepositoryInterface,
   NotionRepositoryMapperInterface,
-  NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
 } from '../types';
 
