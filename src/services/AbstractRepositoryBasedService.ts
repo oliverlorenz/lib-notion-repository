@@ -24,4 +24,9 @@ export abstract class AbstractRepositoryBasedService<
     const mappedList = await Promise.all(fullList.map((entry) => this.mapper.readOrFail(entry)));
     return mappedList.map((entry) => entry[this.titleKey] as string);
   }
+
+  public async getByTitle(title: string): Promise<WorkingEntity | null> {
+    const entry = await this.repository.getByTitle(title);
+    return this.mapper.read(entry);
+  }
 }

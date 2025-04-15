@@ -13,11 +13,8 @@ import { BetterNodeCache } from '../helper';
 export abstract class AbstractCachedRepository extends AbstractNotionRepository {
   private cache: BetterNodeCache;
 
-  constructor(
-    protected notionClient: NotionClient,
-    databaseId: string,
-  ) {
-    super(notionClient, databaseId);
+  constructor(notionClient: NotionClient, databaseId: string, titleKey: string) {
+    super(notionClient, databaseId, titleKey);
     this.cache = new BetterNodeCache();
   }
 

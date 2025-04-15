@@ -13,9 +13,9 @@ export interface NotionRepositoryInterface {
 
   getByIdOrFail(id: string): Promise<NotionRepositoryResponse>;
 
-  getByName(searchName: string): Promise<NotionRepositoryResponseOrNull>;
+  getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull>;
 
-  getByNameOrFail(name: string): Promise<NotionRepositoryResponse>;
+  getByTitleOrFail(name: string): Promise<NotionRepositoryResponse>;
 
   create(properties: NotionRepositoryCreateProperties): Promise<NotionRepositoryResponse>;
 

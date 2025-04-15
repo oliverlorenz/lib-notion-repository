@@ -17,8 +17,9 @@ import type {
 
 export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(
-    protected notionClient: NotionClient,
+    protected readonly notionClient: NotionClient,
     protected databaseId: string,
+    protected titleKey: string,
   ) {}
 
   public async getById(id: string): Promise<GetPageResponse> {
@@ -35,13 +36,13 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     return result;
   }
 
-  public async getByName(searchName: string): Promise<NotionRepositoryResponseOrNull> {
+  public async getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull> {
     const queryResponse = await this.notionClient.databases.query({
       database_id: this.databaseId,
       filter: {
         and: [
           {
-            property: 'Name',
+            property: this.titleKey,
             title: {
               equals: searchName,
             },
@@ -55,8 +56,8 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     return queryResponse.results[0];
   }
 
-  public async getByNameOrFail(name: string): Promise<NotionRepositoryResponse> {
-    const queryResponse = await this.getByName(name);
+  public async getByTitleOrFail(name: string): Promise<NotionRepositoryResponse> {
+    const queryResponse = await this.getByTitle(name);
     if (!queryResponse) {
       throw new Error(`nothing found with name "${name}"`);
     }
@@ -99,7 +100,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     searchName: string,
     properties: NotionRepositoryCreateProperties = {},
   ): Promise<CreatePageResponse | UpdatePageResponse> {
-    const potentialExisting = await this.getByName(searchName);
+    const potentialExisting = await this.getByTitle(searchName);
     if (potentialExisting !== null) {
       return this.update(potentialExisting.id, properties);
     }
