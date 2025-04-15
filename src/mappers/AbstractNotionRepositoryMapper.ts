@@ -1,4 +1,4 @@
-import type { NotionRepositoryMapperInterface } from '..';
+import type { NotionRepositoryMapperInterface, NotionRepositoryUpdateProperties } from '..';
 import type { NotionRawEntity, NotionRawEntityOrNull } from '@oliverlorenz/lib-notion';
 
 export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
@@ -13,4 +13,6 @@ export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
     }
     throw new Error('could not be mapped');
   }
+
+  abstract write(properties: Partial<WorkingEntity>): Promise<NotionRepositoryUpdateProperties>;
 }

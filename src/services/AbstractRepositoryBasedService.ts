@@ -1,4 +1,9 @@
-import type { NotionRepositoryInterface, NotionRepositoryMapperInterface } from '../types';
+import type {
+  NotionRepositoryInterface,
+  NotionRepositoryMapperInterface,
+  NotionRepositoryUpdateProperties,
+  NotionRepositoryUpdateResponse,
+} from '../types';
 
 export abstract class AbstractRepositoryBasedService<
   WorkingEntity,
@@ -33,5 +38,13 @@ export abstract class AbstractRepositoryBasedService<
   public async getByTitleOrFail(title: string): Promise<WorkingEntity> {
     const entry = await this.repository.getByTitleOrFail(title);
     return this.mapper.readOrFail(entry);
+  }
+
+  public async update(
+    id: string,
+    properties: Partial<WorkingEntity>,
+  ): Promise<NotionRepositoryUpdateResponse> {
+    const updateData = await this.mapper.write(properties);
+    return this.repository.update(id, updateData);
   }
 }
