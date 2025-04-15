@@ -29,4 +29,9 @@ export abstract class AbstractRepositoryBasedService<
     const entry = await this.repository.getByTitle(title);
     return this.mapper.read(entry);
   }
+
+  public async getByTitleOrFail(title: string): Promise<WorkingEntity> {
+    const entry = await this.repository.getByTitleOrFail(title);
+    return this.mapper.readOrFail(entry);
+  }
 }
