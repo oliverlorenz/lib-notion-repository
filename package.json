@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@notionhq/client": "^2.3.0",
-    "@oliverlorenz/lib-notion": "^1.0.4",
+    "@oliverlorenz/lib-notion": "^1.0.5",
     "node-cache": "^5.1.2"
   },
   "publishConfig": {
