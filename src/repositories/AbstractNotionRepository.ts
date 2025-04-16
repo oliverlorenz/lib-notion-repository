@@ -140,19 +140,27 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     return data;
   }
 
-  public async first(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
+  public async first(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse | null> {
     const list = await this.list(filter);
     const result = list[0];
     if (!result) {
-      throw new Error('could not select first element becaruse result was empty');
+      return null;
     }
     return result;
   }
 
-  public async getOne(
+  public async firstOrFail(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
+    const result = await this.first(filter);
+    if (!result) {
+      throw new Error('could not select first element because result was empty');
+    }
+    return result;
+  }
+
+  public async findOne(
     filter?: NotionRepositoryFilter,
     strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
-  ): Promise<NotionRepositoryResponse> {
+  ): Promise<NotionRepositoryResponse | null> {
     switch (strategy) {
       case NotionRepositorySelectStrategyEnum.FIRST:
         return this.first(filter);
@@ -163,12 +171,30 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     }
   }
 
-  public async random(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
+  public async findOneOrFail(
+    filter?: NotionRepositoryFilter,
+    strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
+  ): Promise<NotionRepositoryResponse> {
+    const result = await this.findOne(filter, strategy);
+    if (!result) {
+      throw new Error('could not select element because result was empty');
+    }
+    return result;
+  }
+
+  public async random(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse | null> {
     const list = await this.list(filter);
-    console.log(list.length);
     let result = list[this.randomBetween(0, list.length)];
     if (!result) {
-      result = await this.random();
+      return null;
+    }
+    return result;
+  }
+
+  public async randomOrFail(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
+    const result = await this.random(filter);
+    if (!result) {
+      throw new Error('could not select random element because result was empty');
     }
     return result;
   }
