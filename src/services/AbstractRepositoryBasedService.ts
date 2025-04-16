@@ -1,6 +1,7 @@
 import type {
   NotionRepositoryInterface,
   NotionRepositoryMapperInterface,
+  NotionRepositoryResponse,
   NotionRepositoryUpdateResponse,
 } from '../types';
 
@@ -39,11 +40,23 @@ export abstract class AbstractRepositoryBasedService<
     return this.mapper.readOrFail(entry);
   }
 
+  public async create(properties: Partial<WorkingEntity>): Promise<NotionRepositoryResponse> {
+    const updateData = await this.mapper.write(properties);
+    if (!updateData) {
+      throw new Error('Update data is undefined');
+    }
+    return this.repository.create(updateData);
+  }
+
   public async update(
     id: string,
     properties: Partial<WorkingEntity>,
   ): Promise<NotionRepositoryUpdateResponse> {
     const updateData = await this.mapper.write(properties);
     return this.repository.update(id, updateData);
+  }
+
+  public async delete(id: string): Promise<void> {
+    await this.repository.deleteById(id);
   }
 }
