@@ -4,7 +4,7 @@ import type { NotionRawEntity, NotionRawEntityOrNull } from '@oliverlorenz/lib-n
 export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
   implements NotionRepositoryMapperInterface<WorkingEntity>
 {
-  public abstract read(rawEntry: NotionRawEntityOrNull): Promise<WorkingEntity | null>;
+  public abstract read(rawEntry: NotionRawEntity): Promise<WorkingEntity>;
 
   public async readOrFail(rawEntry: NotionRawEntity): Promise<WorkingEntity> {
     const result = await this.read(rawEntry);

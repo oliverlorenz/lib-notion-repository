@@ -17,7 +17,11 @@ export abstract class AbstractRepositoryBasedService<
   ) {}
 
   public async getById(id: string): Promise<WorkingEntity | null> {
-    return this.mapper.read(await this.repository.getById(id));
+    const entry = await this.repository.getById(id);
+    if (!entry) {
+      return null;
+    }
+    return this.mapper.read(entry);
   }
 
   public async getByIdOrFail(id: string): Promise<WorkingEntity> {
@@ -32,6 +36,9 @@ export abstract class AbstractRepositoryBasedService<
 
   public async getByTitle(title: string): Promise<WorkingEntity | null> {
     const entry = await this.repository.getByTitle(title);
+    if (!entry) {
+      return null;
+    }
     return this.mapper.read(entry);
   }
 

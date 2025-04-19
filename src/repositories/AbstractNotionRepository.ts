@@ -37,6 +37,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   }
 
   public async getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull> {
+    console.log('ääää', searchName);
     const queryResponse = await this.notionClient.databases.query({
       database_id: this.databaseId,
       filter: {
@@ -50,6 +51,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
         ],
       },
     });
+    console.log('queryResponse', queryResponse);
     if (queryResponse.results.length === 0) {
       return null;
     }

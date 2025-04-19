@@ -1,8 +1,8 @@
-import type { NotionRawEntity, NotionRawEntityOrNull } from '@oliverlorenz/lib-notion';
+import type { NotionRawEntity } from '@oliverlorenz/lib-notion';
 import type { NotionRepositoryUpdateProperties } from './NotionRepositoryNotionTypes';
 
 export interface NotionRepositoryMapperInterface<WorkingEntity> {
-  read(rawEntry: NotionRawEntityOrNull): Promise<WorkingEntity | null>;
+  read(rawEntry: NotionRawEntity): Promise<WorkingEntity>;
   readOrFail(rawEntry: NotionRawEntity): Promise<WorkingEntity>;
   write(properties: Partial<WorkingEntity>): Promise<NotionRepositoryUpdateProperties>;
 }
