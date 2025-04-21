@@ -1,4 +1,3 @@
-import { NotionClient } from '@oliverlorenz/lib-notion';
 import { BetterNodeCache } from '../helper';
 import { AbstractCacheService } from './AbstractCacheService';
 
@@ -10,7 +9,10 @@ export class MemoryCacheService extends AbstractCacheService {
     this.cache = new BetterNodeCache();
   }
 
-  public async cachedPromise<F extends (args: A) => any, A = any>(fn: F, args: A) {
+  public async cachedPromise<F extends (args: A) => Promise<any>, A = any>(
+    fn: F,
+    args: A,
+  ): Promise<ReturnType<F>> {
     const cacheKey = this.getKey(fn.name, args);
     if (!this.cache.has(cacheKey)) {
       const result = await fn(args);

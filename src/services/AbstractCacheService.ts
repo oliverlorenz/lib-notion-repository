@@ -1,4 +1,3 @@
-import { NotionClient } from '@oliverlorenz/lib-notion';
 import { createHash } from 'crypto';
 import { CacheServiceInterface } from '../types/CacheServiceInterface';
 
@@ -9,5 +8,8 @@ export abstract class AbstractCacheService implements CacheServiceInterface {
     return hash.digest('hex');
   }
 
-  abstract cachedPromise<F extends (args: A) => any, A = any>(fn: F, args: A): Promise<any>;
+  public abstract cachedPromise<F extends (args: A) => Promise<any>, A = any>(
+    fn: F,
+    args: A,
+  ): Promise<ReturnType<F>>;
 }

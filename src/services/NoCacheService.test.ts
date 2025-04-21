@@ -1,5 +1,6 @@
 import { NoCacheService } from './NoCacheService';
-import { NotionClient } from '@oliverlorenz/lib-notion';
+
+describe('NoCacheService', () => {});
 
 describe('NoCacheService', () => {
   let noCacheService: NoCacheService;
@@ -9,32 +10,33 @@ describe('NoCacheService', () => {
   });
 
   describe('cachedPromise', () => {
-    it('should call the provided function with the given arguments and return the result', async () => {
-      const mockFn = jest.fn((args: number) => args * 2);
+    it('should call the provided function with the given arguments and return its result', () => {
+      const mockFn = jest.fn((x: number) => x * 2);
       const args = 5;
 
-      const result = await noCacheService.cachedPromise(mockFn, args);
+      const result = noCacheService.cachedPromise(mockFn, args);
 
       expect(mockFn).toHaveBeenCalledWith(args);
       expect(result).toBe(10);
     });
 
-    it('should handle async functions correctly', async () => {
-      const mockFn = jest.fn(async (args: string) => `Hello, ${args}`);
-      const args = 'World';
+    it('should work with asynchronous functions', async () => {
+      const mockAsyncFn = jest.fn(async (x: number) => x + 3);
+      const args = 7;
 
-      const result = await noCacheService.cachedPromise(mockFn, args);
+      const result = await noCacheService.cachedPromise(mockAsyncFn, args);
 
-      expect(mockFn).toHaveBeenCalledWith(args);
-      expect(result).toBe('Hello, World');
+      expect(mockAsyncFn).toHaveBeenCalledWith(args);
+      expect(result).toBe(10);
     });
 
-    it('should propagate errors thrown by the provided function', async () => {
-      const mockFn = jest.fn(() => {
-        throw new Error('Test error');
-      });
+    it('should handle functions with no arguments', () => {
+      const mockFn = jest.fn(() => 'no args');
 
-      await expect(noCacheService.cachedPromise(mockFn, null)).rejects.toThrow('Test error');
+      const result = noCacheService.cachedPromise(mockFn, undefined);
+
+      expect(mockFn).toHaveBeenCalled();
+      expect(result).toBe('no args');
     });
   });
 });

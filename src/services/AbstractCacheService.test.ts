@@ -5,7 +5,10 @@ export class AbstractCacheServiceTest extends AbstractCacheService {
     super();
   }
 
-  public async cachedPromise<F extends (args: A) => any, A = any>(fn: F, args: A) {
+  public async cachedPromise<F extends (args: A) => any, A = any>(
+    fn: F,
+    args: A,
+  ): Promise<ReturnType<F>> {
     return fn(args);
   }
 }
@@ -37,7 +40,7 @@ describe('AbstractCacheService', () => {
   });
 
   it('should handle async functions in cachedPromise', async () => {
-    const asyncFn = async (args: number) => args + 3;
+    const asyncFn = async (args: number): Promise<number> => args + 3;
     const result = await service.cachedPromise(asyncFn, 7);
     expect(result).toBe(10);
   });
