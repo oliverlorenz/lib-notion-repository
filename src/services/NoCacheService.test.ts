@@ -38,5 +38,16 @@ describe('NoCacheService', () => {
       expect(mockFn).toHaveBeenCalled();
       expect(result).toBe('no args');
     });
+
+    describe('clear', () => {
+      it('should not throw an error when called', () => {
+        expect(() => noCacheService.clear()).not.toThrow();
+      });
+
+      it('should perform no operation', () => {
+        const result = noCacheService.clear();
+        expect(result).toBeUndefined();
+      });
+    });
   });
 });

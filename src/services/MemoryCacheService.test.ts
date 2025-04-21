@@ -31,4 +31,20 @@ describe('MemoryCacheService', () => {
     expect(result1).toBe(10);
     expect(result2).toBe(20);
   });
+
+  it('should clear the cache when clear is called', async () => {
+    const mockFn = jest.fn(async (arg: number) => arg * 2);
+
+    // Cache a value
+    await memoryCacheService.cachedPromise(mockFn, 5);
+    expect(mockFn).toHaveBeenCalledTimes(1);
+
+    // Clear the cache
+    memoryCacheService.clear();
+
+    // Call again with the same arguments to check if the cache was cleared
+    const result = await memoryCacheService.cachedPromise(mockFn, 5);
+    expect(mockFn).toHaveBeenCalledTimes(2); // Should call the function again
+    expect(result).toBe(10);
+  });
 });
