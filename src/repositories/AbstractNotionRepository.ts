@@ -8,22 +8,25 @@ import {
   type NotionRepositoryUpdateResponse,
   type NotionRepositoryResponseOrNull,
   NotionRepositorySelectStrategyEnum,
+  CacheServiceInterface,
 } from '../types';
 import type {
   CreatePageResponse,
   GetPageResponse,
   UpdatePageResponse,
 } from '@notionhq/client/build/src/api-endpoints';
+import { NoCacheService } from '../services/NoCacheService';
 
 export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(
     protected readonly notionClient: NotionClient,
     protected databaseId: string,
     protected titleKey: string,
+    protected readonly cacheService: CacheServiceInterface = new NoCacheService(),
   ) {}
 
   public async getById(id: string): Promise<GetPageResponse> {
-    return this.notionClient.pages.retrieve({
+    return this.cacheService.cachedPromise(this.notionClient.pages.retrieve, {
       page_id: id,
     });
   }
@@ -37,8 +40,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   }
 
   public async getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull> {
-    console.log('ääää', searchName);
-    const queryResponse = await this.notionClient.databases.query({
+    const queryResponse = await this.cacheService.cachedPromise(this.notionClient.databases.query, {
       database_id: this.databaseId,
       filter: {
         and: [
@@ -51,7 +53,6 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
         ],
       },
     });
-    console.log('queryResponse', queryResponse);
     if (queryResponse.results.length === 0) {
       return null;
     }
@@ -133,7 +134,10 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
       start_cursor,
       filter,
     };
-    const { results, has_more, next_cursor } = await this.notionClient.databases.query(query);
+    const { results, has_more, next_cursor } = await this.cacheService.cachedPromise(
+      this.notionClient.databases.query,
+      query,
+    );
     data = data.concat(results);
 
     if (has_more) {
