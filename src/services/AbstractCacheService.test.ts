@@ -11,6 +11,10 @@ export class AbstractCacheServiceTest extends AbstractCacheService {
   ): Promise<ReturnType<F>> {
     return fn(args);
   }
+
+  public clear(): void {
+    // No-op for test
+  }
 }
 
 describe('AbstractCacheService', () => {

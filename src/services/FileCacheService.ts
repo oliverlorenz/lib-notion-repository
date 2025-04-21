@@ -1,13 +1,17 @@
+import { tmpdir } from 'os';
 import { AbstractCacheService } from './AbstractCacheService';
 import { create, Cache } from 'node-file-cache';
 
 export class FileCacheService extends AbstractCacheService {
   private cache: Cache;
 
-  constructor(cacheFile: string | undefined) {
+  constructor(
+    cacheName: string,
+    cacheFilePath: string = `${tmpdir()}/lib-notion-repository-file-cache_${cacheName}`,
+  ) {
     super();
     this.cache = create({
-      file: cacheFile,
+      file: cacheFilePath,
     });
   }
 
@@ -17,11 +21,13 @@ export class FileCacheService extends AbstractCacheService {
   ): Promise<ReturnType<F>> {
     const cacheKey = this.getKey(fn.name, args);
     if (!this.cache.get(cacheKey)) {
-      return fn(args).then((res) => {
-        this.cache.set(cacheKey, res);
-        return res;
-      });
+      const result = await fn(args);
+      this.cache.set(cacheKey, result);
     }
-    return Promise.resolve(this.cache.get(cacheKey));
+    return this.cache.get(cacheKey);
+  }
+
+  public clear(): void {
+    this.cache.clear();
   }
 }

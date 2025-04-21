@@ -21,4 +21,8 @@ export class MemoryCacheService extends AbstractCacheService {
     }
     return this.cache.getOrFail(cacheKey);
   }
+
+  public clear(): void {
+    this.cache.flushAll();
+  }
 }

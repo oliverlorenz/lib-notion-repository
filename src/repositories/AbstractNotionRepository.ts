@@ -84,7 +84,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     name: string,
     properties: NotionRepositoryCreateProperties = {},
   ): Promise<CreatePageResponse> {
-    return this.create({
+    const response = await this.create({
       ...properties,
       Name: {
         type: 'title',
@@ -97,6 +97,8 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
         ],
       },
     });
+    this.cacheService.clear();
+    return response;
   }
 
   public async getByNameOrCreate(
@@ -116,7 +118,9 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     properties: NotionRepositoryUpdateProperties,
   ): Promise<UpdatePageResponse> {
     // @ts-ignore
-    return this.notionClient.pages.update({ page_id: pageId, properties });
+    const response = await this.notionClient.pages.update({ page_id: pageId, properties });
+    this.cacheService.clear();
+    return response;
   }
 
   public async count(filter?: NotionRepositoryFilter): Promise<number> {
@@ -211,10 +215,12 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   }
 
   public async deleteById(id: string): Promise<NotionRepositoryUpdateResponse> {
-    return this.notionClient.pages.update({
+    const response = await this.notionClient.pages.update({
       page_id: id,
       archived: true,
     });
+    this.cacheService.clear();
+    return response;
   }
 
   public async listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]> {

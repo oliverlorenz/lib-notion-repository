@@ -12,4 +12,6 @@ export abstract class AbstractCacheService implements CacheServiceInterface {
     fn: F,
     args: A,
   ): Promise<ReturnType<F>>;
+
+  public abstract clear(): void;
 }

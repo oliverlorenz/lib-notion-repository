@@ -3,4 +3,6 @@ export interface CacheServiceInterface {
     fn: F,
     args: A,
   ): Promise<ReturnType<F>>;
+
+  clear(): void;
 }
