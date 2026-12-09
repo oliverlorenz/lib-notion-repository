@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip/schema.json",
+  "ignoreDependencies": [
+    "eslint-config-prettier"
+  ],
+  "rules": {
+    "enumMembers": "off"
+  }
+}
