@@ -47,6 +47,34 @@ describe('AbstractNotionRepository', () => {
       expect(await repository.getById('p1')).toBeUndefined();
     });
 
+    it('should return undefined for object_not_found errors from another copy of the Notion client', async () => {
+      const { client, retrieve } = createClient();
+      retrieve.mockRejectedValueOnce(
+        Object.assign(new Error('not found'), { code: APIErrorCode.ObjectNotFound }),
+      );
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      expect(await repository.getById('p1')).toBeUndefined();
+    });
+
+    it('should rethrow Notion errors with other codes', async () => {
+      const { client, retrieve } = createClient();
+      retrieve.mockRejectedValueOnce(
+        Object.assign(new Error('rate limited'), { code: APIErrorCode.RateLimited }),
+      );
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.getById('p1')).rejects.toThrow('rate limited');
+    });
+
+    it('should rethrow non-object errors', async () => {
+      const { client, retrieve } = createClient();
+      retrieve.mockRejectedValueOnce('boom');
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.getById('p1')).rejects.toBe('boom');
+    });
+
     it('should rethrow all other errors', async () => {
       const { client, retrieve } = createClient();
       retrieve.mockRejectedValueOnce(new Error('network down'));

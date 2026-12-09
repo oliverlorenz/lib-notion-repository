@@ -1,5 +1,5 @@
 import type { NotionClient } from '@oliverlorenz/lib-notion';
-import { APIErrorCode, isNotionClientError } from '@notionhq/client';
+import { APIErrorCode } from '@notionhq/client';
 import {
   type NotionRepositoryCreateProperties,
   type NotionRepositoryFilter,
@@ -16,6 +16,12 @@ import type {
 } from '@notionhq/client/build/src/api-endpoints.js';
 import { type CacheServiceInterface, NoCacheService } from '../cache/index.js';
 
+const isObjectNotFoundError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === APIErrorCode.ObjectNotFound;
+
 export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(
     protected readonly notionClient: NotionClient,
@@ -30,7 +36,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
         page_id: id,
       });
     } catch (error) {
-      if (isNotionClientError(error) && error.code === APIErrorCode.ObjectNotFound) {
+      if (isObjectNotFoundError(error)) {
         return undefined;
       }
       throw error;
