@@ -1,0 +1,50 @@
+import { vi, type Mock } from 'vitest';
+import type { NotionClient } from '@oliverlorenz/lib-notion';
+import type { CacheServiceInterface } from '../cache/index.js';
+
+export type MockPage = { id: string; object: 'page' };
+
+export type MockQueryResult = {
+  results: MockPage[];
+  has_more: boolean;
+  next_cursor: string | null;
+};
+
+export type NotionClientMock = {
+  client: NotionClient;
+  query: Mock;
+  retrieve: Mock;
+  create: Mock;
+  update: Mock;
+};
+
+export const createMockPage = (id: string): MockPage => ({ id, object: 'page' });
+
+export const createMockQueryResult = (
+  ids: string[],
+  hasMore = false,
+  nextCursor: string | null = null,
+): MockQueryResult => ({
+  results: ids.map(createMockPage),
+  has_more: hasMore,
+  next_cursor: nextCursor,
+});
+
+export const createNotionClientMock = (): NotionClientMock => {
+  const query = vi.fn(async () => createMockQueryResult([]));
+  const retrieve = vi.fn(async ({ page_id: pageId }: { page_id: string }) =>
+    createMockPage(pageId),
+  );
+  const create = vi.fn(async () => createMockPage('created'));
+  const update = vi.fn(async ({ page_id: pageId }: { page_id: string }) => createMockPage(pageId));
+  const client = {
+    databases: { query },
+    pages: { retrieve, create, update },
+  } as unknown as NotionClient;
+  return { client, query, retrieve, create, update };
+};
+
+export const createCacheServiceMock = (): CacheServiceInterface & { clear: Mock } => ({
+  cachedPromise: vi.fn(async (fn, args) => fn(args)),
+  clear: vi.fn(),
+});

@@ -37,10 +37,10 @@ describe('AbstractRepositoryBasedService', () => {
     expect(await service.getById('a')).toEqual({ name: 'foo' });
   });
 
-  it('should return null when no entry is found by id', async () => {
-    repository.getById.mockResolvedValue(null);
+  it('should return undefined when no entry is found by id', async () => {
+    repository.getById.mockResolvedValue(undefined);
 
-    expect(await service.getById('a')).toBeNull();
+    expect(await service.getById('a')).toBeUndefined();
   });
 
   it('should map the entry found by id in getByIdOrFail', async () => {
@@ -57,10 +57,10 @@ describe('AbstractRepositoryBasedService', () => {
     expect(await service.getByTitle('foo')).toEqual({ name: 'foo' });
   });
 
-  it('should return null when no entry is found by title', async () => {
-    repository.getByTitle.mockResolvedValue(null);
+  it('should return undefined when no entry is found by title', async () => {
+    repository.getByTitle.mockResolvedValue(undefined);
 
-    expect(await service.getByTitle('foo')).toBeNull();
+    expect(await service.getByTitle('foo')).toBeUndefined();
   });
 
   it('should map the entry found by title in getByTitleOrFail', async () => {
