@@ -84,19 +84,16 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     name: string,
     properties: NotionRepositoryCreateProperties = {},
   ): Promise<CreatePageResponse> {
+    const titleProperty: NotionRepositoryCreateProperties = {
+      [this.titleKey]: {
+        type: 'title',
+        title: [{ text: { content: name } }],
+      },
+    };
     const response = await this.create({
       ...properties,
-      Name: {
-        type: 'title',
-        title: [
-          {
-            text: {
-              content: name,
-            },
-          },
-        ],
-      },
-    });
+      ...titleProperty,
+    } as NotionRepositoryCreateProperties);
     this.cacheService.clear();
     return response;
   }
