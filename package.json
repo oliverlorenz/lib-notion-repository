@@ -55,7 +55,8 @@
     "@notionhq/client": "^2.3.0",
     "@oliverlorenz/lib-notion": "^1.0.6",
     "node-cache": "^5.1.2",
-    "node-file-cache": "^1.0.2"
+    "node-file-cache": "^1.0.2",
+    "notion-to-md": "^4.0.0-alpha.7"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"

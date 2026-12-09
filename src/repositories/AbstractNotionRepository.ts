@@ -16,6 +16,7 @@ import type {
   UpdatePageResponse,
 } from '@notionhq/client/build/src/api-endpoints';
 import { NoCacheService } from '../services/NoCacheService';
+import { NotionConverter } from 'notion-to-md';
 
 export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(
@@ -226,5 +227,17 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   public async listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]> {
     const list = await this.list();
     return list.filter((item) => idList.includes(item.id));
+  }
+
+  async renderPage(id: string): Promise<string> {
+    const n2m = new NotionConverter(this.notionClient);
+    const result = await n2m.convert(id);
+    return result.content;
+  }
+
+  async renderDatabase(): Promise<string> {
+    const n2m = new NotionConverter(this.notionClient);
+    const result = await n2m.convert(this.databaseId);
+    return result.content;
   }
 }
