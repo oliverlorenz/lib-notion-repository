@@ -1,6 +1,6 @@
-import { NoCacheService } from './NoCacheService';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('NoCacheService', () => {});
+import { NoCacheService } from './NoCacheService';
 
 describe('NoCacheService', () => {
   let noCacheService: NoCacheService;
@@ -11,7 +11,7 @@ describe('NoCacheService', () => {
 
   describe('cachedPromise', () => {
     it('should call the provided function with the given arguments and return its result', () => {
-      const mockFn = jest.fn((x: number) => x * 2);
+      const mockFn = vi.fn((x: number) => x * 2);
       const args = 5;
 
       const result = noCacheService.cachedPromise(mockFn, args);
@@ -21,7 +21,7 @@ describe('NoCacheService', () => {
     });
 
     it('should work with asynchronous functions', async () => {
-      const mockAsyncFn = jest.fn(async (x: number) => x + 3);
+      const mockAsyncFn = vi.fn(async (x: number) => x + 3);
       const args = 7;
 
       const result = await noCacheService.cachedPromise(mockAsyncFn, args);
@@ -31,7 +31,7 @@ describe('NoCacheService', () => {
     });
 
     it('should handle functions with no arguments', () => {
-      const mockFn = jest.fn(() => 'no args');
+      const mockFn = vi.fn(() => 'no args');
 
       const result = noCacheService.cachedPromise(mockFn, undefined);
 
