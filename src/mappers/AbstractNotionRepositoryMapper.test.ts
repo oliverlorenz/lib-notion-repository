@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NotionRawEntity } from '@oliverlorenz/lib-notion';
-import { AbstractNotionRepositoryMapper } from './AbstractNotionRepositoryMapper';
-import type { NotionRepositoryUpdateProperties } from '../types';
+import { AbstractNotionRepositoryMapper } from './AbstractNotionRepositoryMapper.js';
+import type { NotionRepositoryUpdateProperties } from '../types/index.js';
 
 type Entity = { name: string };
 

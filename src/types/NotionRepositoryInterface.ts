@@ -6,7 +6,7 @@ import type {
   NotionRepositoryResponseOrNull,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
-} from './NotionRepositoryNotionTypes';
+} from './NotionRepositoryNotionTypes.js';
 
 export interface NotionRepositoryInterface {
   getById(id: string): Promise<NotionRepositoryResponseOrNull>;

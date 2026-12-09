@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-import { AbstractCacheService } from './AbstractCacheService';
+import { AbstractCacheService } from './AbstractCacheService.js';
 
 export class AbstractCacheServiceTest extends AbstractCacheService {
   constructor() {

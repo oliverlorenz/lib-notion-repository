@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { AbstractCacheService } from './AbstractCacheService';
+import { AbstractCacheService } from './AbstractCacheService.js';
 
 interface FileCacheRecord {
   val: unknown;

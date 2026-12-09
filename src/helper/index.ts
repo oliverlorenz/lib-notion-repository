@@ -1,1 +1,1 @@
-export * from './BetterNodeCache';
+export * from './BetterNodeCache.js';

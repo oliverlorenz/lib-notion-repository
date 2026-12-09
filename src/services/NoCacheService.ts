@@ -1,4 +1,4 @@
-import { AbstractCacheService } from './AbstractCacheService';
+import { AbstractCacheService } from './AbstractCacheService.js';
 
 export class NoCacheService extends AbstractCacheService {
   public cachedPromise<F extends (args: A) => any, A = any>(fn: F, args: A): ReturnType<F> {
