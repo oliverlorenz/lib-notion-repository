@@ -1,22 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { NotionClient } from '@oliverlorenz/lib-notion';
+import { describe, expect, it, type Mock } from 'vitest';
 import { AbstractCachedRepository } from './abstract-cached.repository.js';
-import { createMockPage as page } from './repository.mocks.js';
+import {
+  createMockPage as page,
+  createMockQueryResult,
+  createNotionClientMock,
+} from './repository.mocks.js';
 
 class TestRepository extends AbstractCachedRepository {}
 
-const createRepository = (): {
-  repository: TestRepository;
-  query: ReturnType<typeof vi.fn>;
-} => {
-  const query = vi.fn(async () => ({ results: [page('a')], has_more: false, next_cursor: null }));
-  const client = {
-    databases: { query },
-    pages: {
-      create: vi.fn(async () => page('created')),
-      update: vi.fn(async ({ page_id }: { page_id: string }) => page(page_id)),
-    },
-  } as unknown as NotionClient;
+const createRepository = (): { repository: TestRepository; query: Mock } => {
+  const { client, query } = createNotionClientMock();
+  query.mockResolvedValue(createMockQueryResult(['a']));
   return { repository: new TestRepository(client, 'db', 'Name'), query };
 };
 

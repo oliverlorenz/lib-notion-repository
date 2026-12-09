@@ -9,6 +9,7 @@ import {
   createMockPage as page,
   createMockQueryResult as queryResult,
   createNotionClientMock as createClient,
+  MOCK_DATA_SOURCE_ID,
 } from './repository.mocks.js';
 
 class TestRepository extends AbstractNotionRepository {}
@@ -40,6 +41,8 @@ describe('AbstractNotionRepository', () => {
           message: 'not found',
           headers: {},
           rawBodyText: '',
+          additional_data: undefined,
+          request_id: undefined,
         }),
       );
       const repository = new TestRepository(client, 'db', 'Title');
@@ -120,7 +123,7 @@ describe('AbstractNotionRepository', () => {
 
       expect(result).toEqual(page('a'));
       expect(query).toHaveBeenCalledWith({
-        database_id: 'db',
+        data_source_id: MOCK_DATA_SOURCE_ID,
         filter: { and: [{ property: 'Title', title: { equals: 'foo' } }] },
       });
     });
@@ -161,7 +164,7 @@ describe('AbstractNotionRepository', () => {
 
       expect(result).toEqual(page('created'));
       expect(create).toHaveBeenCalledWith({
-        parent: { type: 'database_id', database_id: 'db' },
+        parent: { type: 'data_source_id', data_source_id: MOCK_DATA_SOURCE_ID },
         properties: { Done: { checkbox: true } },
       });
     });
@@ -173,7 +176,7 @@ describe('AbstractNotionRepository', () => {
       await repository.create();
 
       expect(create).toHaveBeenCalledWith({
-        parent: { type: 'database_id', database_id: 'db' },
+        parent: { type: 'data_source_id', data_source_id: MOCK_DATA_SOURCE_ID },
         properties: {},
       });
     });
@@ -188,7 +191,7 @@ describe('AbstractNotionRepository', () => {
       await repository.createByName('foo', { Done: { checkbox: true } });
 
       expect(create).toHaveBeenCalledWith({
-        parent: { type: 'database_id', database_id: 'db' },
+        parent: { type: 'data_source_id', data_source_id: MOCK_DATA_SOURCE_ID },
         properties: {
           Done: { checkbox: true },
           Title: { type: 'title', title: [{ text: { content: 'foo' } }] },
@@ -204,7 +207,7 @@ describe('AbstractNotionRepository', () => {
       await repository.createByName('foo');
 
       expect(create).toHaveBeenCalledWith({
-        parent: { type: 'database_id', database_id: 'db' },
+        parent: { type: 'data_source_id', data_source_id: MOCK_DATA_SOURCE_ID },
         properties: { Title: { type: 'title', title: [{ text: { content: 'foo' } }] } },
       });
     });
@@ -269,17 +272,17 @@ describe('AbstractNotionRepository', () => {
 
       expect(result).toEqual([page('a'), page('b'), page('c'), page('d')]);
       expect(query).toHaveBeenNthCalledWith(1, {
-        database_id: 'db',
+        data_source_id: MOCK_DATA_SOURCE_ID,
         start_cursor: undefined,
         filter,
       });
       expect(query).toHaveBeenNthCalledWith(2, {
-        database_id: 'db',
+        data_source_id: MOCK_DATA_SOURCE_ID,
         start_cursor: 'cursor-1',
         filter,
       });
       expect(query).toHaveBeenNthCalledWith(3, {
-        database_id: 'db',
+        data_source_id: MOCK_DATA_SOURCE_ID,
         start_cursor: undefined,
         filter,
       });
@@ -385,7 +388,7 @@ describe('AbstractNotionRepository', () => {
 
       await repository.deleteById('p1');
 
-      expect(update).toHaveBeenCalledWith({ page_id: 'p1', archived: true });
+      expect(update).toHaveBeenCalledWith({ page_id: 'p1', in_trash: true });
       expect(cacheService.clear).toHaveBeenCalledTimes(1);
     });
   });
@@ -397,6 +400,63 @@ describe('AbstractNotionRepository', () => {
       const repository = new TestRepository(client, 'db', 'Title');
 
       expect(await repository.listByIdList(['a', 'c'])).toEqual([page('a'), page('c')]);
+    });
+  });
+
+  describe('data source resolution', () => {
+    it('should resolve the data source of the database only once', async () => {
+      const { client, retrieveDatabase } = createClient();
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await repository.list();
+      await repository.first();
+
+      expect(retrieveDatabase).toHaveBeenCalledTimes(1);
+      expect(retrieveDatabase).toHaveBeenCalledWith({ database_id: 'db' });
+    });
+
+    it('should throw when the database has no data source', async () => {
+      const { client, retrieveDatabase } = createClient();
+      retrieveDatabase.mockResolvedValueOnce({ object: 'database', data_sources: [] });
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.list()).rejects.toThrow('database "db" has no data source');
+    });
+
+    it('should throw when the database has more than one data source', async () => {
+      const { client, retrieveDatabase } = createClient();
+      retrieveDatabase.mockResolvedValueOnce({
+        object: 'database',
+        data_sources: [
+          { id: 'a', name: 'a' },
+          { id: 'b', name: 'b' },
+        ],
+      });
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.list()).rejects.toThrow(
+        'database "db" has 2 data sources; only databases with a single data source are supported',
+      );
+    });
+
+    it('should throw when the database response contains no data sources', async () => {
+      const { client, retrieveDatabase } = createClient();
+      retrieveDatabase.mockResolvedValueOnce({ object: 'database', id: 'db' });
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.list()).rejects.toThrow(
+        'could not read the data sources of database "db"',
+      );
+    });
+
+    it('should retry resolving the data source after a failure', async () => {
+      const { client, retrieveDatabase } = createClient();
+      retrieveDatabase.mockRejectedValueOnce(new Error('network down'));
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.list()).rejects.toThrow('network down');
+      expect(await repository.list()).toEqual([]);
+      expect(retrieveDatabase).toHaveBeenCalledTimes(2);
     });
   });
 });
