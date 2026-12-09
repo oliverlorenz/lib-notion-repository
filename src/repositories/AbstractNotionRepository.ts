@@ -194,7 +194,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
 
   public async random(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse | null> {
     const list = await this.list(filter);
-    let result = list[this.randomBetween(0, list.length)];
+    const result = list[this.randomBetween(0, list.length - 1)];
     if (!result) {
       return null;
     }
