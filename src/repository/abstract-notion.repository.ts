@@ -1,4 +1,5 @@
 import type { NotionClient } from '@oliverlorenz/lib-notion';
+import { APIErrorCode, isNotionClientError } from '@notionhq/client';
 import {
   type NotionRepositoryCreateProperties,
   type NotionRepositoryFilter,
@@ -6,7 +7,6 @@ import {
   type NotionRepositoryResponse,
   type NotionRepositoryUpdateProperties,
   type NotionRepositoryUpdateResponse,
-  type NotionRepositoryResponseOrNull,
   NotionRepositorySelectStrategyEnum,
 } from './repository.types.js';
 import type {
@@ -24,21 +24,28 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     protected readonly cacheService: CacheServiceInterface = new NoCacheService(),
   ) {}
 
-  public async getById(id: string): Promise<GetPageResponse> {
-    return this.cacheService.cachedPromise(this.notionClient.pages.retrieve, {
-      page_id: id,
-    });
+  public async getById(id: string): Promise<GetPageResponse | undefined> {
+    try {
+      return await this.cacheService.cachedPromise(this.notionClient.pages.retrieve, {
+        page_id: id,
+      });
+    } catch (error) {
+      if (isNotionClientError(error) && error.code === APIErrorCode.ObjectNotFound) {
+        return undefined;
+      }
+      throw error;
+    }
   }
 
   public async getByIdOrFail(id: string): Promise<GetPageResponse> {
     const result = await this.getById(id);
-    if (!result) {
-      throw new Error('could not be found');
+    if (result === undefined) {
+      throw new Error(`could not find entry with id "${id}"`);
     }
     return result;
   }
 
-  public async getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull> {
+  public async getByTitle(searchName: string): Promise<NotionRepositoryResponse | undefined> {
     const queryResponse = await this.cacheService.cachedPromise(this.notionClient.databases.query, {
       database_id: this.databaseId,
       filter: {
@@ -52,18 +59,15 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
         ],
       },
     });
-    if (queryResponse.results.length === 0) {
-      return null;
-    }
-    return queryResponse.results[0];
+    return queryResponse.results.at(0);
   }
 
   public async getByTitleOrFail(name: string): Promise<NotionRepositoryResponse> {
-    const queryResponse = await this.getByTitle(name);
-    if (!queryResponse) {
+    const result = await this.getByTitle(name);
+    if (result === undefined) {
       throw new Error(`nothing found with name "${name}"`);
     }
-    return queryResponse;
+    return result;
   }
 
   public async create(
@@ -102,7 +106,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     properties: NotionRepositoryCreateProperties = {},
   ): Promise<CreatePageResponse | UpdatePageResponse> {
     const potentialExisting = await this.getByTitle(searchName);
-    if (potentialExisting !== null) {
+    if (potentialExisting !== undefined) {
       return this.update(potentialExisting.id, properties);
     }
 
@@ -126,38 +130,35 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
 
   public async list(
     filter?: NotionRepositoryFilter,
-    start_cursor?: string,
+    startCursor?: string,
   ): Promise<NotionRepositoryResponse[]> {
-    let data: NotionRepositoryResponse[] = [];
     const query = {
       database_id: this.databaseId,
-      start_cursor,
+      start_cursor: startCursor,
       filter,
     };
-    const { results, has_more, next_cursor } = await this.cacheService.cachedPromise(
-      this.notionClient.databases.query,
-      query,
-    );
-    data = data.concat(results);
+    const {
+      results,
+      has_more: hasMore,
+      next_cursor: nextCursor,
+    } = await this.cacheService.cachedPromise(this.notionClient.databases.query, query);
 
-    if (has_more) {
-      data = data.concat(await this.list(filter, next_cursor || undefined));
+    if (hasMore) {
+      return [...results, ...(await this.list(filter, nextCursor ?? undefined))];
     }
-    return data;
+    return results;
   }
 
-  public async first(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse | null> {
+  public async first(
+    filter?: NotionRepositoryFilter,
+  ): Promise<NotionRepositoryResponse | undefined> {
     const list = await this.list(filter);
-    const result = list[0];
-    if (!result) {
-      return null;
-    }
-    return result;
+    return list.at(0);
   }
 
   public async firstOrFail(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
     const result = await this.first(filter);
-    if (!result) {
+    if (result === undefined) {
       throw new Error('could not select first element because result was empty');
     }
     return result;
@@ -166,14 +167,14 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   public async findOne(
     filter?: NotionRepositoryFilter,
     strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
-  ): Promise<NotionRepositoryResponse | null> {
+  ): Promise<NotionRepositoryResponse | undefined> {
     switch (strategy) {
       case NotionRepositorySelectStrategyEnum.FIRST:
         return this.first(filter);
       case NotionRepositorySelectStrategyEnum.RANDOM:
         return this.random(filter);
       default:
-        throw new Error(`unknown select strategy "${strategy}"`);
+        throw new Error(`unknown select strategy "${String(strategy)}"`);
     }
   }
 
@@ -182,32 +183,25 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     strategy: NotionRepositorySelectStrategyEnum = NotionRepositorySelectStrategyEnum.FIRST,
   ): Promise<NotionRepositoryResponse> {
     const result = await this.findOne(filter, strategy);
-    if (!result) {
+    if (result === undefined) {
       throw new Error('could not select element because result was empty');
     }
     return result;
   }
 
-  public async random(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse | null> {
+  public async random(
+    filter?: NotionRepositoryFilter,
+  ): Promise<NotionRepositoryResponse | undefined> {
     const list = await this.list(filter);
-    const result = list[this.randomBetween(0, list.length - 1)];
-    if (!result) {
-      return null;
-    }
-    return result;
+    return list.at(Math.floor(Math.random() * list.length));
   }
 
   public async randomOrFail(filter?: NotionRepositoryFilter): Promise<NotionRepositoryResponse> {
     const result = await this.random(filter);
-    if (!result) {
+    if (result === undefined) {
       throw new Error('could not select random element because result was empty');
     }
     return result;
-  }
-
-  private randomBetween(min: number, max: number): number {
-    // min and max included
-    return Math.floor(Math.random() * (max - min + 1) + min);
   }
 
   public async deleteById(id: string): Promise<NotionRepositoryUpdateResponse> {

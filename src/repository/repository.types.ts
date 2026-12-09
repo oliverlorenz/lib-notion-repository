@@ -22,8 +22,6 @@ export type NotionRepositoryResponse =
   | PartialDatabaseObjectResponse
   | DatabaseObjectResponse;
 
-export type NotionRepositoryResponseOrNull = NotionRepositoryResponse | null;
-
 export type NotionRepositoryUpdateResponse = UpdatePageResponse;
 
 export type NotionCreateResponse = CreatePageResponse;
@@ -34,19 +32,12 @@ export type NotionRawEntity =
   | PartialDatabaseObjectResponse
   | DatabaseObjectResponse;
 
-export type NotionRawEntityOrNull =
-  | PageObjectResponse
-  | PartialPageObjectResponse
-  | PartialDatabaseObjectResponse
-  | DatabaseObjectResponse
-  | null;
-
 export interface NotionRepositoryInterface {
-  getById(id: string): Promise<NotionRepositoryResponseOrNull>;
+  getById(id: string): Promise<NotionRepositoryResponse | undefined>;
 
   getByIdOrFail(id: string): Promise<NotionRepositoryResponse>;
 
-  getByTitle(searchName: string): Promise<NotionRepositoryResponseOrNull>;
+  getByTitle(searchName: string): Promise<NotionRepositoryResponse | undefined>;
 
   getByTitleOrFail(name: string): Promise<NotionRepositoryResponse>;
 
@@ -67,13 +58,13 @@ export interface NotionRepositoryInterface {
     properties: NotionRepositoryUpdateProperties,
   ): Promise<NotionRepositoryUpdateResponse>;
 
-  list(filter?: NotionRepositoryFilter, start_cursor?: string): Promise<NotionRepositoryResponse[]>;
+  list(filter?: NotionRepositoryFilter, startCursor?: string): Promise<NotionRepositoryResponse[]>;
 
   deleteById(id: string): Promise<NotionRepositoryUpdateResponse>;
 
-  random(): Promise<NotionRepositoryResponse | null>;
+  random(): Promise<NotionRepositoryResponse | undefined>;
   randomOrFail(): Promise<NotionRepositoryResponse>;
-  first(): Promise<NotionRepositoryResponse | null>;
+  first(): Promise<NotionRepositoryResponse | undefined>;
   firstOrFail(): Promise<NotionRepositoryResponse>;
 
   listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]>;

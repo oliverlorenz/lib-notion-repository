@@ -1,51 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Mock } from 'vitest';
 
 import type { NotionClient } from '@oliverlorenz/lib-notion';
 import { AbstractNotionRepository } from './abstract-notion.repository.js';
 import { NotionRepositorySelectStrategyEnum } from './repository.types.js';
-import type { CacheServiceInterface } from '../cache/index.js';
+import { APIErrorCode, APIResponseError } from '@notionhq/client';
+import {
+  createCacheServiceMock,
+  createMockPage as page,
+  createMockQueryResult as queryResult,
+  createNotionClientMock as createClient,
+} from './repository.mocks.js';
 
 class TestRepository extends AbstractNotionRepository {}
-
-const page = (id: string): { id: string; object: 'page' } => ({ id, object: 'page' });
-
-const queryResult = (
-  ids: string[],
-  hasMore = false,
-  nextCursor: string | null = null,
-): {
-  results: { id: string; object: 'page' }[];
-  has_more: boolean;
-  next_cursor: string | null;
-} => ({
-  results: ids.map(page),
-  has_more: hasMore,
-  next_cursor: nextCursor,
-});
-
-const createClient = (): {
-  client: NotionClient;
-  query: Mock;
-  retrieve: Mock;
-  create: Mock;
-  update: Mock;
-} => {
-  const query = vi.fn(async () => queryResult([]));
-  const retrieve = vi.fn(async ({ page_id }: { page_id: string }) => page(page_id));
-  const create = vi.fn(async () => page('created'));
-  const update = vi.fn(async ({ page_id }: { page_id: string }) => page(page_id));
-  const client = {
-    databases: { query },
-    pages: { retrieve, create, update },
-  } as unknown as NotionClient;
-  return { client, query, retrieve, create, update };
-};
-
-const createCacheService = (): CacheServiceInterface & { clear: Mock } => ({
-  cachedPromise: vi.fn((fn, args) => fn(args)),
-  clear: vi.fn(),
-});
 
 describe('AbstractNotionRepository', () => {
   afterEach(() => {
@@ -55,7 +21,7 @@ describe('AbstractNotionRepository', () => {
   describe('getById', () => {
     it('should retrieve the page through the cache service', async () => {
       const { client, retrieve } = createClient();
-      const cacheService = createCacheService();
+      const cacheService = createCacheServiceMock();
       const repository = new TestRepository(client, 'db', 'Title', cacheService);
 
       const result = await repository.getById('p1');
@@ -63,6 +29,30 @@ describe('AbstractNotionRepository', () => {
       expect(result).toEqual(page('p1'));
       expect(retrieve).toHaveBeenCalledWith({ page_id: 'p1' });
       expect(cacheService.cachedPromise).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return undefined when Notion reports object_not_found', async () => {
+      const { client, retrieve } = createClient();
+      retrieve.mockRejectedValueOnce(
+        new APIResponseError({
+          code: APIErrorCode.ObjectNotFound,
+          status: 404,
+          message: 'not found',
+          headers: {},
+          rawBodyText: '',
+        }),
+      );
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      expect(await repository.getById('p1')).toBeUndefined();
+    });
+
+    it('should rethrow all other errors', async () => {
+      const { client, retrieve } = createClient();
+      retrieve.mockRejectedValueOnce(new Error('network down'));
+      const repository = new TestRepository(client, 'db', 'Title');
+
+      await expect(repository.getById('p1')).rejects.toThrow('network down');
     });
 
     it('should use no cache by default', async () => {
@@ -86,7 +76,9 @@ describe('AbstractNotionRepository', () => {
       retrieve.mockResolvedValueOnce(undefined);
       const repository = new TestRepository(client, 'db', 'Title');
 
-      await expect(repository.getByIdOrFail('p1')).rejects.toThrow('could not be found');
+      await expect(repository.getByIdOrFail('p1')).rejects.toThrow(
+        'could not find entry with id "p1"',
+      );
     });
   });
 
@@ -105,11 +97,11 @@ describe('AbstractNotionRepository', () => {
       });
     });
 
-    it('should return null when nothing matches', async () => {
+    it('should return undefined when nothing matches', async () => {
       const { client } = createClient();
       const repository = new TestRepository(client, 'db', 'Title');
 
-      expect(await repository.getByTitle('foo')).toBeNull();
+      expect(await repository.getByTitle('foo')).toBeUndefined();
     });
   });
 
@@ -162,7 +154,7 @@ describe('AbstractNotionRepository', () => {
   describe('createByName', () => {
     it('should write the name into the configured title property and clear the cache', async () => {
       const { client, create } = createClient();
-      const cacheService = createCacheService();
+      const cacheService = createCacheServiceMock();
       const repository = new TestRepository(client, 'db', 'Title', cacheService);
 
       await repository.createByName('foo', { Done: { checkbox: true } });
@@ -221,7 +213,7 @@ describe('AbstractNotionRepository', () => {
   describe('update', () => {
     it('should update the page and clear the cache', async () => {
       const { client, update } = createClient();
-      const cacheService = createCacheService();
+      const cacheService = createCacheServiceMock();
       const repository = new TestRepository(client, 'db', 'Title', cacheService);
 
       const result = await repository.update('p1', { Done: { checkbox: true } });
@@ -284,11 +276,11 @@ describe('AbstractNotionRepository', () => {
       expect(await repository.firstOrFail()).toEqual(page('a'));
     });
 
-    it('should return null or throw for an empty list', async () => {
+    it('should return undefined or throw for an empty list', async () => {
       const { client } = createClient();
       const repository = new TestRepository(client, 'db', 'Title');
 
-      expect(await repository.first()).toBeNull();
+      expect(await repository.first()).toBeUndefined();
       await expect(repository.firstOrFail()).rejects.toThrow(
         'could not select first element because result was empty',
       );
@@ -306,11 +298,11 @@ describe('AbstractNotionRepository', () => {
       expect(await repository.randomOrFail()).toEqual(page('c'));
     });
 
-    it('should return null or throw for an empty list', async () => {
+    it('should return undefined or throw for an empty list', async () => {
       const { client } = createClient();
       const repository = new TestRepository(client, 'db', 'Title');
 
-      expect(await repository.random()).toBeNull();
+      expect(await repository.random()).toBeUndefined();
       await expect(repository.randomOrFail()).rejects.toThrow(
         'could not select random element because result was empty',
       );
@@ -360,7 +352,7 @@ describe('AbstractNotionRepository', () => {
   describe('deleteById', () => {
     it('should archive the page and clear the cache', async () => {
       const { client, update } = createClient();
-      const cacheService = createCacheService();
+      const cacheService = createCacheServiceMock();
       const repository = new TestRepository(client, 'db', 'Title', cacheService);
 
       await repository.deleteById('p1');

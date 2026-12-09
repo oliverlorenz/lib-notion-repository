@@ -16,10 +16,10 @@ export abstract class AbstractRepositoryBasedService<
     protected titleKey: keyof WorkingEntity,
   ) {}
 
-  public async getById(id: string): Promise<WorkingEntity | null> {
+  public async getById(id: string): Promise<WorkingEntity | undefined> {
     const entry = await this.repository.getById(id);
-    if (!entry) {
-      return null;
+    if (entry === undefined) {
+      return undefined;
     }
     return this.mapper.read(entry);
   }
@@ -34,10 +34,10 @@ export abstract class AbstractRepositoryBasedService<
     return mappedList.map((entry) => entry[this.titleKey] as string);
   }
 
-  public async getByTitle(title: string): Promise<WorkingEntity | null> {
+  public async getByTitle(title: string): Promise<WorkingEntity | undefined> {
     const entry = await this.repository.getByTitle(title);
-    if (!entry) {
-      return null;
+    if (entry === undefined) {
+      return undefined;
     }
     return this.mapper.read(entry);
   }
@@ -49,7 +49,7 @@ export abstract class AbstractRepositoryBasedService<
 
   public async create(properties: Partial<WorkingEntity>): Promise<NotionRepositoryResponse> {
     const updateData = await this.mapper.write(properties);
-    if (!updateData) {
+    if (updateData === undefined) {
       throw new Error('Update data is undefined');
     }
     return this.repository.create(updateData);

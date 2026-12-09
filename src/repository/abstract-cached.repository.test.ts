@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { NotionClient } from '@oliverlorenz/lib-notion';
 import { AbstractCachedRepository } from './abstract-cached.repository.js';
+import { createMockPage as page } from './repository.mocks.js';
 
 class TestRepository extends AbstractCachedRepository {}
-
-const page = (id: string): { id: string; object: 'page' } => ({ id, object: 'page' });
 
 const createRepository = (): {
   repository: TestRepository;
