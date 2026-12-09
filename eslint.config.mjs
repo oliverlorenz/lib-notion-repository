@@ -15,7 +15,7 @@ const compat = new FlatCompat({
 });
 
 export default [{
-    ignores: ["**/proto-types/**/*.ts"],
+    ignores: ["**/proto-types/**/*.ts", "**/*.test.ts", "**/test.ts"],
 }, ...compat.extends("prettier"), {
     plugins: {
         "@typescript-eslint": typescriptEslint,
@@ -24,7 +24,6 @@ export default [{
     languageOptions: {
         globals: {
             ...globals.node,
-            ...globals.jest,
         },
 
         parser: tsParser,

@@ -1,3 +1,5 @@
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 import { AbstractCacheService } from './AbstractCacheService';
 
 export class AbstractCacheServiceTest extends AbstractCacheService {
@@ -37,7 +39,7 @@ describe('AbstractCacheService', () => {
   });
 
   it('should execute the provided function with the given arguments in cachedPromise', async () => {
-    const mockFn = jest.fn((args) => args * 2);
+    const mockFn = vi.fn((args) => args * 2);
     const result = await service.cachedPromise(mockFn, 5);
     expect(result).toBe(10);
     expect(mockFn).toHaveBeenCalledWith(5);

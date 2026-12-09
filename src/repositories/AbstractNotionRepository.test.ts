@@ -1,3 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
+
 import type { NotionClient } from '@oliverlorenz/lib-notion';
 import { AbstractNotionRepository } from './AbstractNotionRepository';
 import { NotionRepositorySelectStrategyEnum } from '../types';
@@ -23,15 +26,15 @@ const queryResult = (
 
 const createClient = (): {
   client: NotionClient;
-  query: jest.Mock;
-  retrieve: jest.Mock;
-  create: jest.Mock;
-  update: jest.Mock;
+  query: Mock;
+  retrieve: Mock;
+  create: Mock;
+  update: Mock;
 } => {
-  const query = jest.fn(async () => queryResult([]));
-  const retrieve = jest.fn(async ({ page_id }: { page_id: string }) => page(page_id));
-  const create = jest.fn(async () => page('created'));
-  const update = jest.fn(async ({ page_id }: { page_id: string }) => page(page_id));
+  const query = vi.fn(async () => queryResult([]));
+  const retrieve = vi.fn(async ({ page_id }: { page_id: string }) => page(page_id));
+  const create = vi.fn(async () => page('created'));
+  const update = vi.fn(async ({ page_id }: { page_id: string }) => page(page_id));
   const client = {
     databases: { query },
     pages: { retrieve, create, update },
@@ -39,14 +42,14 @@ const createClient = (): {
   return { client, query, retrieve, create, update };
 };
 
-const createCacheService = (): CacheServiceInterface & { clear: jest.Mock } => ({
-  cachedPromise: jest.fn((fn, args) => fn(args)),
-  clear: jest.fn(),
+const createCacheService = (): CacheServiceInterface & { clear: Mock } => ({
+  cachedPromise: vi.fn((fn, args) => fn(args)),
+  clear: vi.fn(),
 });
 
 describe('AbstractNotionRepository', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('getById', () => {
@@ -296,7 +299,7 @@ describe('AbstractNotionRepository', () => {
     it('should be able to return the last element', async () => {
       const { client, query } = createClient();
       query.mockResolvedValue(queryResult(['a', 'b', 'c']));
-      jest.spyOn(Math, 'random').mockReturnValue(0.9999);
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999);
       const repository = new TestRepository(client, 'db', 'Title');
 
       expect(await repository.random()).toEqual(page('c'));
@@ -327,7 +330,7 @@ describe('AbstractNotionRepository', () => {
     it('should return a random entry with the random strategy', async () => {
       const { client, query } = createClient();
       query.mockResolvedValue(queryResult(['a', 'b']));
-      jest.spyOn(Math, 'random').mockReturnValue(0.9999);
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999);
       const repository = new TestRepository(client, 'db', 'Title');
 
       expect(

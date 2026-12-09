@@ -1,16 +1,16 @@
 {
   "compilerOptions": {
-    "target": "es2016" ,
-    "module": "commonjs" ,
-    "rootDir": "./src" ,
-    "outDir": "./dist" ,
-    "esModuleInterop": true ,
-    "forceConsistentCasingInFileNames": true ,
-    "strict": true ,
-    "noImplicitAny": true ,
-    "strictNullChecks": true ,
-    "strictFunctionTypes": true ,
-    "noImplicitThis": true ,
+    "target": "es2016",
+    "module": "commonjs",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "noImplicitThis": true,
     "alwaysStrict": true,
     "noImplicitReturns": true,
     "skipLibCheck": true,
@@ -23,5 +23,7 @@
         "paths": ["src"]
       }
     ]
-  }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["**/*.test.ts", "node_modules"]
 }

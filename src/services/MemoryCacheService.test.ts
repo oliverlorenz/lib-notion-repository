@@ -1,6 +1,6 @@
-import { MemoryCacheService } from './MemoryCacheService';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('MemoryCacheService', () => {});
+import { MemoryCacheService } from './MemoryCacheService';
 
 describe('MemoryCacheService', () => {
   let memoryCacheService: MemoryCacheService;
@@ -10,7 +10,7 @@ describe('MemoryCacheService', () => {
   });
 
   it('should call the function and cache the result if not already cached', async () => {
-    const mockFn = jest.fn(async (arg: number) => arg * 2);
+    const mockFn = vi.fn(async (arg: number) => arg * 2);
     const result = await memoryCacheService.cachedPromise(mockFn, 5);
 
     expect(mockFn).toHaveBeenCalledTimes(1);
@@ -23,7 +23,7 @@ describe('MemoryCacheService', () => {
   });
 
   it('should call the function again if the arguments are different', async () => {
-    const mockFn = jest.fn(async (arg: number) => arg * 2);
+    const mockFn = vi.fn(async (arg: number) => arg * 2);
     const result1 = await memoryCacheService.cachedPromise(mockFn, 5);
     const result2 = await memoryCacheService.cachedPromise(mockFn, 10);
 
@@ -33,7 +33,7 @@ describe('MemoryCacheService', () => {
   });
 
   it('should clear the cache when clear is called', async () => {
-    const mockFn = jest.fn(async (arg: number) => arg * 2);
+    const mockFn = vi.fn(async (arg: number) => arg * 2);
 
     // Cache a value
     await memoryCacheService.cachedPromise(mockFn, 5);
