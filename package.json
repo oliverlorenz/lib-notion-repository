@@ -36,7 +36,7 @@
   },
   "keywords": [],
   "author": "Oliver Lorenz",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/oliverlorenz/lib-notion-repository/issues"
   },
