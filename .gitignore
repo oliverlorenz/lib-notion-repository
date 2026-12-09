@@ -2,4 +2,6 @@
 /coverage
 /dist
 *.tgz
+test.ts
+temp/
 demo.*
