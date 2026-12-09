@@ -54,6 +54,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
+    "@notionhq/client": "^2.3.0",
     "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.59.4",
@@ -80,9 +81,11 @@
     "vitest-mock-extended": "^6.0.1"
   },
   "dependencies": {
-    "@notionhq/client": "^2.3.0",
     "@oliverlorenz/lib-notion": "^1.0.6",
     "node-cache": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@notionhq/client": "^2.3.0"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
