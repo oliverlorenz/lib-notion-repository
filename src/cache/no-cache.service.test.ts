@@ -10,11 +10,11 @@ describe('NoCacheService', () => {
   });
 
   describe('cachedPromise', () => {
-    it('should call the provided function with the given arguments and return its result', () => {
-      const mockFn = vi.fn((x: number) => x * 2);
+    it('should call the provided function with the given arguments and return its result', async () => {
+      const mockFn = vi.fn(async (x: number) => x * 2);
       const args = 5;
 
-      const result = noCacheService.cachedPromise(mockFn, args);
+      const result = await noCacheService.cachedPromise(mockFn, args);
 
       expect(mockFn).toHaveBeenCalledWith(args);
       expect(result).toBe(10);
@@ -30,10 +30,10 @@ describe('NoCacheService', () => {
       expect(result).toBe(10);
     });
 
-    it('should handle functions with no arguments', () => {
-      const mockFn = vi.fn(() => 'no args');
+    it('should handle functions with no arguments', async () => {
+      const mockFn = vi.fn(async () => 'no args');
 
-      const result = noCacheService.cachedPromise(mockFn, undefined);
+      const result = await noCacheService.cachedPromise(mockFn, undefined);
 
       expect(mockFn).toHaveBeenCalled();
       expect(result).toBe('no args');

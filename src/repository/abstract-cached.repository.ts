@@ -11,12 +11,11 @@ import { AbstractNotionRepository } from './abstract-notion.repository.js';
 import { BetterNodeCache } from '../cache/index.js';
 
 export abstract class AbstractCachedRepository extends AbstractNotionRepository {
-  private cache: BetterNodeCache;
-
   constructor(notionClient: NotionClient, databaseId: string, titleKey: string) {
     super(notionClient, databaseId, titleKey);
-    this.cache = new BetterNodeCache();
   }
+
+  private readonly cache = new BetterNodeCache();
 
   public async list(
     filter?: NotionRepositoryFilter,

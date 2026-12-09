@@ -7,7 +7,7 @@ interface FileCacheRecord {
   expiresAt: number;
 }
 
-type FileCacheStore = Record<string, FileCacheRecord>;
+type FileCacheStore = Partial<Record<string, FileCacheRecord>>;
 
 const DEFAULT_LIFE_IN_SECONDS = 3600;
 
@@ -20,15 +20,12 @@ export class FileCacheService extends AbstractCacheService {
     super();
   }
 
-  public async cachedPromise<F extends (args: A) => Promise<any>, A = any>(
-    fn: F,
-    args: A,
-  ): Promise<ReturnType<F>> {
+  public async cachedPromise<A, R>(fn: (args: A) => Promise<R>, args: A): Promise<R> {
     const cacheKey = this.getKey(fn.name, args);
     const store = this.read();
     const record = store[cacheKey];
     if (record !== undefined && record.expiresAt > Date.now()) {
-      return record.val as ReturnType<F>;
+      return record.val as R;
     }
 
     const result = await fn(args);

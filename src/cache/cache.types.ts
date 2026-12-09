@@ -1,8 +1,5 @@
 export interface CacheServiceInterface {
-  cachedPromise<F extends (args: A) => Promise<any>, A = any>(
-    fn: F,
-    args: A,
-  ): Promise<ReturnType<F>>;
+  cachedPromise<A, R>(fn: (args: A) => Promise<R>, args: A): Promise<R>;
 
   clear(): void;
 }
