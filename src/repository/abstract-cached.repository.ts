@@ -6,9 +6,9 @@ import type {
   NotionRepositoryResponse,
   NotionRepositoryUpdateProperties,
   NotionRepositoryUpdateResponse,
-} from '../types/index.js';
-import { AbstractNotionRepository } from './AbstractNotionRepository.js';
-import { BetterNodeCache } from '../helper/index.js';
+} from './repository.types.js';
+import { AbstractNotionRepository } from './abstract-notion.repository.js';
+import { BetterNodeCache } from '../cache/index.js';
 
 export abstract class AbstractCachedRepository extends AbstractNotionRepository {
   private cache: BetterNodeCache;

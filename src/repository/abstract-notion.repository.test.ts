@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 
 import type { NotionClient } from '@oliverlorenz/lib-notion';
-import { AbstractNotionRepository } from './AbstractNotionRepository.js';
-import { NotionRepositorySelectStrategyEnum } from '../types/index.js';
-import type { CacheServiceInterface } from '../types/index.js';
+import { AbstractNotionRepository } from './abstract-notion.repository.js';
+import { NotionRepositorySelectStrategyEnum } from './repository.types.js';
+import type { CacheServiceInterface } from '../cache/index.js';
 
 class TestRepository extends AbstractNotionRepository {}
 

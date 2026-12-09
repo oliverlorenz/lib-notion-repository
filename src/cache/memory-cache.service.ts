@@ -1,5 +1,5 @@
-import { BetterNodeCache } from '../helper/index.js';
-import { AbstractCacheService } from './AbstractCacheService.js';
+import { BetterNodeCache } from './better-node-cache.js';
+import { AbstractCacheService } from './abstract-cache.service.js';
 
 export class MemoryCacheService extends AbstractCacheService {
   private cache: BetterNodeCache;

@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { CacheServiceInterface } from '../types/CacheServiceInterface.js';
+import { CacheServiceInterface } from './cache.types.js';
 
 export abstract class AbstractCacheService implements CacheServiceInterface {
   protected getKey(fnName: string, params: any): string {

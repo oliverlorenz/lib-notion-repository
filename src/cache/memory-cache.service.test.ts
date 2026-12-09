@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MemoryCacheService } from './MemoryCacheService.js';
+import { MemoryCacheService } from './memory-cache.service.js';
 
 describe('MemoryCacheService', () => {
   let memoryCacheService: MemoryCacheService;

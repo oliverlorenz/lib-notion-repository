@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { BetterNodeCache } from './BetterNodeCache.js';
+import { BetterNodeCache } from './better-node-cache.js';
 
 describe('BetterNodeCache', () => {
   let cache: BetterNodeCache;
