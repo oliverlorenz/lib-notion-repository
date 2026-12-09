@@ -7,10 +7,7 @@ export class AbstractCacheServiceTest extends AbstractCacheService {
     super();
   }
 
-  public async cachedPromise<F extends (args: A) => any, A = any>(
-    fn: F,
-    args: A,
-  ): Promise<ReturnType<F>> {
+  public cachedPromise<A, R>(fn: (args: A) => Promise<R>, args: A): Promise<R> {
     return fn(args);
   }
 
@@ -39,7 +36,7 @@ describe('AbstractCacheService', () => {
   });
 
   it('should execute the provided function with the given arguments in cachedPromise', async () => {
-    const mockFn = vi.fn((args) => args * 2);
+    const mockFn = vi.fn(async (args: number) => args * 2);
     const result = await service.cachedPromise(mockFn, 5);
     expect(result).toBe(10);
     expect(mockFn).toHaveBeenCalledWith(5);

@@ -31,12 +31,14 @@ export const createMockQueryResult = (
 });
 
 export const createNotionClientMock = (): NotionClientMock => {
-  const query = vi.fn(async () => createMockQueryResult([]));
-  const retrieve = vi.fn(async ({ page_id: pageId }: { page_id: string }) =>
-    createMockPage(pageId),
+  const query = vi.fn(() => Promise.resolve(createMockQueryResult([])));
+  const retrieve = vi.fn(({ page_id: pageId }: { page_id: string }) =>
+    Promise.resolve(createMockPage(pageId)),
   );
-  const create = vi.fn(async () => createMockPage('created'));
-  const update = vi.fn(async ({ page_id: pageId }: { page_id: string }) => createMockPage(pageId));
+  const create = vi.fn(() => Promise.resolve(createMockPage('created')));
+  const update = vi.fn(({ page_id: pageId }: { page_id: string }) =>
+    Promise.resolve(createMockPage(pageId)),
+  );
   const client = {
     databases: { query },
     pages: { retrieve, create, update },
@@ -45,6 +47,6 @@ export const createNotionClientMock = (): NotionClientMock => {
 };
 
 export const createCacheServiceMock = (): CacheServiceInterface & { clear: Mock } => ({
-  cachedPromise: vi.fn(async (fn, args) => fn(args)),
+  cachedPromise: vi.fn((fn, args) => fn(args)),
   clear: vi.fn(),
 });
