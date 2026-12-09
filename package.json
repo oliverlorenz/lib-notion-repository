@@ -19,7 +19,7 @@
     "test": "npm run build && jest --coverage",
     "test:watch": "jest --coverage --coverage-reporters html --watch-all",
     "prepare": "husky",
-    "git-hook:pre-commit": "npm test",
+    "git-hook:pre-commit": "npm run lint:eslint && npm run lint:prettier",
     "git-hook:pre-push": "npm run lint:eslint && npm run lint:prettier && npm test",
     "check:all": "npm run git-hook:pre-push && npm run git-hook:pre-commit",
     "lint:knip": "knip",
@@ -28,9 +28,9 @@
     "lint:publint": "publint",
     "lint:attw": "attw --pack . --profile node16",
     "lint:audit": "audit-ci --config audit-ci.jsonc",
-    "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:types && npm run lint:knip && npm run lint:md && npm run lint:readme && npm run lint:publint"
+    "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:types && npm run lint:knip && npm run lint:md && npm run lint:readme && npm run lint:publint",
+    "lint:links": "markdown-link-check README.md --config .markdown-link-check.json"
   },
-  "engineStrict": true,
   "engines": {
     "node": ">=22.0.0"
   },
@@ -61,6 +61,7 @@
     "husky": "^9.1.7",
     "jest": "^29.7.0",
     "knip": "^6.54.0",
+    "markdown-link-check": "^3.15.0",
     "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.5.3",
     "publint": "^0.3.25",
