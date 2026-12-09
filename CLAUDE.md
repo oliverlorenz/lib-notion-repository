@@ -72,6 +72,14 @@ Dependabot opens grouped PRs weekly, waiting 5 days (`cooldown`) before adopting
 
 Required checks on `main` (ruleset, created once per repo by `scripts/setup-ruleset.sh`): `CI result` (aggregates all CI jobs, path-filtered jobs count as passed when skipped) and `Validate PR title`. Actions are pinned to commit SHAs; Dependabot keeps them up to date.
 
+## Peer dependencies
+
+Consumers pass their own `@notionhq/client` instance into this library. Packages whose instances, types or errors cross the API boundary like that must never be regular `dependencies`, because a second copy breaks type compatibility and `instanceof` checks:
+
+- Declare them as `peerDependencies` (with the supported range) and additionally as `devDependencies` for build and tests. Currently: `@notionhq/client` (`^2.3.0`).
+- Don't use `instanceof` (or helpers based on it, such as `isNotionClientError`) on objects or errors coming from these packages; check structural properties instead (e.g. `error.code === APIErrorCode.ObjectNotFound`).
+- Exclude them from the `auto-merge` job in `ci.yml`. Widening the peer range (e.g. to a new major) is a deliberate change that needs a review and a README update.
+
 ## Domain structure
 
 Each domain lives in its own folder and is self-contained:

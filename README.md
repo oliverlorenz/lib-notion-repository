@@ -13,8 +13,10 @@ The package is published to GitHub Packages. Point the `@oliverlorenz` scope at 
 Then install it with npm:
 
 ```bash
-npm install @oliverlorenz/lib-notion-repository
+npm install @oliverlorenz/lib-notion-repository @notionhq/client@^2.3.0
 ```
+
+`@notionhq/client` is a peer dependency: you create the Notion client and pass it in, and the library uses your installed copy (npm ≥ 7 installs it automatically if it's missing).
 
 ## Usage
 
