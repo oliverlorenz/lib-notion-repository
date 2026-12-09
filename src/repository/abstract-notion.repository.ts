@@ -9,11 +9,7 @@ import {
   type NotionRepositoryUpdateResponse,
   NotionRepositorySelectStrategyEnum,
 } from './repository.types.js';
-import type {
-  CreatePageResponse,
-  GetPageResponse,
-  UpdatePageResponse,
-} from '@notionhq/client/build/src/api-endpoints.js';
+import type { CreatePageResponse, GetPageResponse, UpdatePageResponse } from '@notionhq/client';
 import { type CacheServiceInterface, NoCacheService } from '../cache/index.js';
 
 const isObjectNotFoundError = (error: unknown): boolean =>
@@ -29,6 +25,8 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     protected titleKey: string,
     protected readonly cacheService: CacheServiceInterface = new NoCacheService(),
   ) {}
+
+  private dataSourceIdPromise: Promise<string> | undefined;
 
   public async getById(id: string): Promise<GetPageResponse | undefined> {
     try {
@@ -52,19 +50,22 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   }
 
   public async getByTitle(searchName: string): Promise<NotionRepositoryResponse | undefined> {
-    const queryResponse = await this.cacheService.cachedPromise(this.notionClient.databases.query, {
-      database_id: this.databaseId,
-      filter: {
-        and: [
-          {
-            property: this.titleKey,
-            title: {
-              equals: searchName,
+    const queryResponse = await this.cacheService.cachedPromise(
+      this.notionClient.dataSources.query,
+      {
+        data_source_id: await this.getDataSourceId(),
+        filter: {
+          and: [
+            {
+              property: this.titleKey,
+              title: {
+                equals: searchName,
+              },
             },
-          },
-        ],
+          ],
+        },
       },
-    });
+    );
     return queryResponse.results.at(0);
   }
 
@@ -81,8 +82,8 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   ): Promise<CreatePageResponse> {
     return this.notionClient.pages.create({
       parent: {
-        type: 'database_id',
-        database_id: this.databaseId,
+        type: 'data_source_id',
+        data_source_id: await this.getDataSourceId(),
       },
       // @ts-ignore
       properties,
@@ -139,7 +140,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
     startCursor?: string,
   ): Promise<NotionRepositoryResponse[]> {
     const query = {
-      database_id: this.databaseId,
+      data_source_id: await this.getDataSourceId(),
       start_cursor: startCursor,
       filter,
     };
@@ -147,7 +148,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
       results,
       has_more: hasMore,
       next_cursor: nextCursor,
-    } = await this.cacheService.cachedPromise(this.notionClient.databases.query, query);
+    } = await this.cacheService.cachedPromise(this.notionClient.dataSources.query, query);
 
     if (hasMore) {
       return [...results, ...(await this.list(filter, nextCursor ?? undefined))];
@@ -213,7 +214,7 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   public async deleteById(id: string): Promise<NotionRepositoryUpdateResponse> {
     const response = await this.notionClient.pages.update({
       page_id: id,
-      archived: true,
+      in_trash: true,
     });
     this.cacheService.clear();
     return response;
@@ -222,5 +223,30 @@ export abstract class AbstractNotionRepository implements NotionRepositoryInterf
   public async listByIdList(idList: string[]): Promise<NotionRepositoryResponse[]> {
     const list = await this.list();
     return list.filter((item) => idList.includes(item.id));
+  }
+
+  protected async getDataSourceId(): Promise<string> {
+    this.dataSourceIdPromise ??= this.resolveDataSourceId().catch((error: unknown) => {
+      this.dataSourceIdPromise = undefined;
+      throw error;
+    });
+    return this.dataSourceIdPromise;
+  }
+
+  private async resolveDataSourceId(): Promise<string> {
+    const database = await this.notionClient.databases.retrieve({ database_id: this.databaseId });
+    if (!('data_sources' in database)) {
+      throw new Error(`could not read the data sources of database "${this.databaseId}"`);
+    }
+    const dataSource = database.data_sources.at(0);
+    if (dataSource === undefined) {
+      throw new Error(`database "${this.databaseId}" has no data source`);
+    }
+    if (database.data_sources.length > 1) {
+      throw new Error(
+        `database "${this.databaseId}" has ${String(database.data_sources.length)} data sources; only databases with a single data source are supported`,
+      );
+    }
+    return dataSource.id;
   }
 }

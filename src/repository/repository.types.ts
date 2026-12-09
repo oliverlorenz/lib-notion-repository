@@ -1,26 +1,26 @@
 import type {
   CreatePageParameters,
   CreatePageResponse,
-  DatabaseObjectResponse,
+  DataSourceObjectResponse,
   PageObjectResponse,
-  PartialDatabaseObjectResponse,
+  PartialDataSourceObjectResponse,
   PartialPageObjectResponse,
-  QueryDatabaseParameters,
+  QueryDataSourceParameters,
   UpdatePageParameters,
   UpdatePageResponse,
-} from '@notionhq/client/build/src/api-endpoints.js';
+} from '@notionhq/client';
 
 export type NotionRepositoryCreateProperties = CreatePageParameters['properties'];
 
 export type NotionRepositoryUpdateProperties = UpdatePageParameters['properties'];
 
-export type NotionRepositoryFilter = QueryDatabaseParameters['filter'];
+export type NotionRepositoryFilter = QueryDataSourceParameters['filter'];
 
 export type NotionRepositoryResponse =
   | PageObjectResponse
   | PartialPageObjectResponse
-  | PartialDatabaseObjectResponse
-  | DatabaseObjectResponse;
+  | PartialDataSourceObjectResponse
+  | DataSourceObjectResponse;
 
 export type NotionRepositoryUpdateResponse = UpdatePageResponse;
 
@@ -29,8 +29,8 @@ export type NotionCreateResponse = CreatePageResponse;
 export type NotionRawEntity =
   | PageObjectResponse
   | PartialPageObjectResponse
-  | PartialDatabaseObjectResponse
-  | DatabaseObjectResponse;
+  | PartialDataSourceObjectResponse
+  | DataSourceObjectResponse;
 
 export interface NotionRepositoryInterface {
   getById(id: string): Promise<NotionRepositoryResponse | undefined>;

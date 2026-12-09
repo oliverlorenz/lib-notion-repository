@@ -13,7 +13,7 @@ The package is published to GitHub Packages. Point the `@oliverlorenz` scope at 
 Then install it with npm:
 
 ```bash
-npm install @oliverlorenz/lib-notion-repository @notionhq/client@^2.3.0
+npm install @oliverlorenz/lib-notion-repository @notionhq/client@^5
 ```
 
 `@notionhq/client` is a peer dependency: you create the Notion client and pass it in, and the library uses your installed copy (npm ≥ 7 installs it automatically if it's missing).
@@ -25,6 +25,8 @@ This package is ESM-only. Use `import`, not `require`. TypeScript consumers need
 ### Repository
 
 Extend `AbstractNotionRepository` for a Notion database. The constructor takes a Notion client, the database ID, the name of the title property and, optionally, a cache service.
+
+The library uses the Notion API version `2025-09-03` (`@notionhq/client` v5), where a database contains data sources. The repository resolves the database's data source on first use (`databases.retrieve`) and queries and creates pages through it. Databases with no data source or with more than one are not supported and throw a descriptive error.
 
 ```typescript
 import type { NotionClient } from '@oliverlorenz/lib-notion';
@@ -57,7 +59,7 @@ Writing and other helpers:
 
 - `create(properties)`, `createByName(name, properties)`: the name is written into the configured title property
 - `getByNameOrCreate(name, properties)`: updates the entry with that title or creates it
-- `update(pageId, properties)`, `deleteById(id)` (archives the page)
+- `update(pageId, properties)`, `deleteById(id)` (moves the page to the trash)
 - `list(filter?)` follows pagination; `count(filter?)`, `listByIdList(ids)`
 
 `AbstractCachedRepository` additionally keeps `list()` results in memory and invalidates them on `create` and `update`.
@@ -84,6 +86,13 @@ interface CacheServiceInterface {
 ### Mapper and service
 
 Use `AbstractNotionRepositoryMapper<Entity>` to map raw Notion pages to your own entities (`read`, which may return `undefined`) and back (`write`). `AbstractRepositoryBasedService` combines a repository and a mapper and returns mapped entities (`getById`, `getByTitle`, their `…OrFail` variants, `create`, `update`, `delete`, `getIdListToTitleList`).
+
+## Migrating from 4.x to 5.0
+
+- **`@notionhq/client` v5:** the peer dependency is now `^5.0.0`, and `@oliverlorenz/lib-notion` is `^2.0.0`. Create your client with `@notionhq/client` v5.
+- **Data sources:** keep passing the database ID. The repository resolves the database's single data source itself. Databases with several data sources are not supported.
+- **Types:** `NotionRepositoryFilter` is now `QueryDataSourceParameters['filter']`; `NotionRepositoryResponse` and `NotionRawEntity` contain data source objects instead of database objects.
+- **`deleteById`** sets `in_trash` instead of the deprecated `archived`.
 
 ## Migrating from 3.x to 4.0
 

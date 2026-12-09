@@ -9,7 +9,7 @@ Generated from the [oliverlorenz/.lib-typescript](https://github.com/oliverloren
 | Domain | Contents |
 | --- | --- |
 | `src/cache/` | `CacheServiceInterface` and its implementations `NoCacheService`, `MemoryCacheService`, `FileCacheService` (plus `BetterNodeCache`) |
-| `src/repository/` | `AbstractNotionRepository`, `AbstractCachedRepository`, the Notion request/response types and `NotionRepositorySelectStrategyEnum` |
+| `src/repository/` | `AbstractNotionRepository`, `AbstractCachedRepository`, the Notion request/response types and `NotionRepositorySelectStrategyEnum`. Repositories take a database ID and resolve its single data source (Notion API `2025-09-03`) |
 | `src/mapper/` | `AbstractNotionRepositoryMapper` and `NotionRepositoryMapperInterface` (raw Notion page ↔ domain entity) |
 | `src/service/` | `AbstractRepositoryBasedService` (repository + mapper → domain entities) |
 
@@ -76,7 +76,7 @@ Required checks on `main` (ruleset, created once per repo by `scripts/setup-rule
 
 Consumers pass their own `@notionhq/client` instance into this library. Packages whose instances, types or errors cross the API boundary like that must never be regular `dependencies`, because a second copy breaks type compatibility and `instanceof` checks:
 
-- Declare them as `peerDependencies` (with the supported range) and additionally as `devDependencies` for build and tests. Currently: `@notionhq/client` (`^2.3.0`).
+- Declare them as `peerDependencies` (with the supported range) and additionally as `devDependencies` for build and tests. Currently: `@notionhq/client` (`^5.0.0`).
 - Don't use `instanceof` (or helpers based on it, such as `isNotionClientError`) on objects or errors coming from these packages; check structural properties instead (e.g. `error.code === APIErrorCode.ObjectNotFound`).
 - Exclude them from the `auto-merge` job in `ci.yml`. Widening the peer range (e.g. to a new major) is a deliberate change that needs a review and a README update.
 
