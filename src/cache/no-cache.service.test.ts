@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { NoCacheService } from './NoCacheService.js';
+import { NoCacheService } from './no-cache.service.js';
 
 describe('NoCacheService', () => {
   let noCacheService: NoCacheService;

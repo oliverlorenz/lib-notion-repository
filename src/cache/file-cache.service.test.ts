@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { FileCacheService } from './FileCacheService.js';
+import { FileCacheService } from './file-cache.service.js';
 
 describe('FileCacheService', () => {
   let fileCacheService: FileCacheService;

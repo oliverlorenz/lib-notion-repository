@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock, type MockProxy } from 'vitest-mock-extended';
-import { AbstractRepositoryBasedService } from './AbstractRepositoryBasedService.js';
+import { AbstractRepositoryBasedService } from './abstract-repository-based.service.js';
 import type {
   NotionRepositoryInterface,
-  NotionRepositoryMapperInterface,
   NotionRepositoryResponse,
   NotionRepositoryUpdateResponse,
-} from '../types/index.js';
+} from '../repository/index.js';
+import type { NotionRepositoryMapperInterface } from '../mapper/index.js';
 
 type Entity = { name: string };
 

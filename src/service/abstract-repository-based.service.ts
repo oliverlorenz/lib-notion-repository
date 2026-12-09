@@ -1,9 +1,9 @@
 import type {
   NotionRepositoryInterface,
-  NotionRepositoryMapperInterface,
   NotionRepositoryResponse,
   NotionRepositoryUpdateResponse,
-} from '../types/index.js';
+} from '../repository/index.js';
+import type { NotionRepositoryMapperInterface } from '../mapper/index.js';
 
 export abstract class AbstractRepositoryBasedService<
   WorkingEntity,
