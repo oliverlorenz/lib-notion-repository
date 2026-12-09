@@ -9,13 +9,13 @@ import {
   type NotionRepositoryResponseOrNull,
   NotionRepositorySelectStrategyEnum,
   CacheServiceInterface,
-} from '../types';
+} from '../types/index.js';
 import type {
   CreatePageResponse,
   GetPageResponse,
   UpdatePageResponse,
-} from '@notionhq/client/build/src/api-endpoints';
-import { NoCacheService } from '../services/NoCacheService';
+} from '@notionhq/client/build/src/api-endpoints.js';
+import { NoCacheService } from '../services/NoCacheService.js';
 
 export abstract class AbstractNotionRepository implements NotionRepositoryInterface {
   constructor(

@@ -1,13 +1,17 @@
 {
   "name": "@oliverlorenz/lib-notion-repository",
   "version": "0.0.0-semantically-released",
-  "type": "commonjs",
   "description": "",
-  "main": "dist/index.js",
+  "type": "module",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "dist/",
-    "!dist/**/*.test.*",
     "README.md"
   ],
   "scripts": {
@@ -26,7 +30,7 @@
     "lint:md": "markdownlint-cli2 \"*.md\" \"!CHANGELOG.md\"",
     "lint:readme": "node scripts/lint-readme.mjs",
     "lint:publint": "publint",
-    "lint:attw": "attw --pack . --profile node16",
+    "lint:attw": "attw --pack . --profile esm-only",
     "lint:audit": "audit-ci --config audit-ci.jsonc",
     "lint": "npm run lint:eslint && npm run lint:prettier && npm run lint:types && npm run lint:knip && npm run lint:md && npm run lint:readme && npm run lint:publint",
     "lint:links": "markdown-link-check README.md --config .markdown-link-check.json",

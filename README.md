@@ -18,6 +18,8 @@ npm install @oliverlorenz/lib-notion-repository
 
 ## Usage
 
+This package is ESM-only. Use `import`, not `require`.
+
 Extend `AbstractNotionRepository` for a Notion database. The constructor takes a Notion client, the database ID, the name of the title property and, optionally, a cache service (`NoCacheService` by default; `MemoryCacheService` and `FileCacheService` are also available).
 
 ```typescript

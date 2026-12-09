@@ -1,1 +1,1 @@
-export * from './AbstractNotionRepositoryMapper';
+export * from './AbstractNotionRepositoryMapper.js';

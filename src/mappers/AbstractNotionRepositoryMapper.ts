@@ -1,4 +1,7 @@
-import type { NotionRepositoryMapperInterface, NotionRepositoryUpdateProperties } from '..';
+import type {
+  NotionRepositoryMapperInterface,
+  NotionRepositoryUpdateProperties,
+} from '../index.js';
 import type { NotionRawEntity } from '@oliverlorenz/lib-notion';
 
 export abstract class AbstractNotionRepositoryMapper<WorkingEntity>

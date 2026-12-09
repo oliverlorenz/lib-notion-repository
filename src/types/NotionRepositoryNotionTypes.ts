@@ -8,7 +8,7 @@ import type {
   QueryDatabaseParameters,
   UpdatePageParameters,
   UpdatePageResponse,
-} from '@notionhq/client/build/src/api-endpoints';
+} from '@notionhq/client/build/src/api-endpoints.js';
 
 export type NotionRepositoryCreateProperties = CreatePageParameters['properties'];
 

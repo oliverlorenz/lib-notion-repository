@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { NotionClient } from '@oliverlorenz/lib-notion';
-import { AbstractCachedRepository } from './AbstractCachedRepository';
+import { AbstractCachedRepository } from './AbstractCachedRepository.js';
 
 class TestRepository extends AbstractCachedRepository {}
 
