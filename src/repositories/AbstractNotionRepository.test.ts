@@ -157,10 +157,10 @@ describe('AbstractNotionRepository', () => {
   });
 
   describe('createByName', () => {
-    it('should write the name into the Name property and clear the cache', async () => {
+    it('should write the name into the configured title property and clear the cache', async () => {
       const { client, create } = createClient();
       const cacheService = createCacheService();
-      const repository = new TestRepository(client, 'db', 'Name', cacheService);
+      const repository = new TestRepository(client, 'db', 'Title', cacheService);
 
       await repository.createByName('foo', { Done: { checkbox: true } });
 
@@ -168,7 +168,7 @@ describe('AbstractNotionRepository', () => {
         parent: { type: 'database_id', database_id: 'db' },
         properties: {
           Done: { checkbox: true },
-          Name: { type: 'title', title: [{ text: { content: 'foo' } }] },
+          Title: { type: 'title', title: [{ text: { content: 'foo' } }] },
         },
       });
       expect(cacheService.clear).toHaveBeenCalledTimes(1);
@@ -176,13 +176,13 @@ describe('AbstractNotionRepository', () => {
 
     it('should default to no additional properties', async () => {
       const { client, create } = createClient();
-      const repository = new TestRepository(client, 'db', 'Name');
+      const repository = new TestRepository(client, 'db', 'Title');
 
       await repository.createByName('foo');
 
       expect(create).toHaveBeenCalledWith({
         parent: { type: 'database_id', database_id: 'db' },
-        properties: { Name: { type: 'title', title: [{ text: { content: 'foo' } }] } },
+        properties: { Title: { type: 'title', title: [{ text: { content: 'foo' } }] } },
       });
     });
   });
