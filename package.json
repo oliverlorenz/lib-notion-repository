@@ -18,7 +18,6 @@
     "lint:types": "tsc --noEmit --skipLibCheck && tsc-strict",
     "test": "npm run build && jest --coverage",
     "test:watch": "jest --coverage --coverage-reporters html --watch-all",
-    "postinstall": "npx husky init",
     "prepare": "husky",
     "git-hook:pre-commit": "npm test",
     "git-hook:pre-push": "npm run lint:eslint && npm run lint:prettier && npm test",
