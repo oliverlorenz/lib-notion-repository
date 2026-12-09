@@ -4,9 +4,9 @@ import type {
 } from '../index.js';
 import type { NotionRawEntity } from '@oliverlorenz/lib-notion';
 
-export abstract class AbstractNotionRepositoryMapper<WorkingEntity>
-  implements NotionRepositoryMapperInterface<WorkingEntity>
-{
+export abstract class AbstractNotionRepositoryMapper<
+  WorkingEntity,
+> implements NotionRepositoryMapperInterface<WorkingEntity> {
   public abstract read(rawEntry: NotionRawEntity): Promise<WorkingEntity>;
 
   public async readOrFail(rawEntry: NotionRawEntity): Promise<WorkingEntity> {
